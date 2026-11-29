@@ -1,4 +1,5 @@
-# v2.2.1 Sync
+# v2.2.1 Fishing Path Fix
+- Changed fishing path so it works with the new extended beach from the Ado collab
 - Fixed majority of bugs reported from v2.2.0 including memory leaks, Remote Access not working. What else?
 - Fixed issues with auto merchant.
 - Improved auto merchant with merchant detection from logs reimplemented and improved OCR methods.
