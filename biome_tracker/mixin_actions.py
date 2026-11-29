@@ -563,12 +563,12 @@ class ActionsMixin:
             print(f"Failed to spawn detached EXE: {e}")
             return False
 
-    def _download_and_stage_exe_update(self, download_url, asset_name="CoteabMacro.exe"):
+    def _download_and_stage_exe_update(self, download_url, asset_name="FioteabMacro.exe"):
         if not getattr(sys, "frozen", False):
             return False
 
         current_dir = os.path.dirname(os.path.abspath(sys.executable))
-        temp_exe = os.path.join(current_dir, "CoteabMacro1.exe")
+        temp_exe = os.path.join(current_dir, "FioteabMacro1.exe")
 
         try:
             if os.path.exists(temp_exe):
@@ -587,7 +587,7 @@ class ActionsMixin:
         if not os.path.exists(temp_exe) or os.path.getsize(temp_exe) <= 0:
             raise RuntimeError("Downloaded update file is empty")
 
-        canonical_exe = os.path.join(current_dir, "CoteabMacro.exe")
+        canonical_exe = os.path.join(current_dir, "FioteabMacro.exe")
         args = [
             "--coteab-finalize-update",
             "--coteab-target",
@@ -609,7 +609,7 @@ class ActionsMixin:
         except Exception:
             return False
 
-    def maybe_self_rename_to_canonical_exe(self, canonical_target="CoteabMacro.exe", old_pid=None):
+    def maybe_self_rename_to_canonical_exe(self, canonical_target="FioteabMacro.exe", old_pid=None):
         try:
             if not self._updates_enabled():
                 return False
@@ -622,7 +622,7 @@ class ActionsMixin:
             if not current_name.lower().endswith(".exe"):
                 return False
 
-            canonical_raw = str(canonical_target or "CoteabMacro.exe").strip() or "CoteabMacro.exe"
+            canonical_raw = str(canonical_target or "FioteabMacro.exe").strip() or "FioteabMacro.exe"
             if not canonical_raw.lower().endswith(".exe"):
                 canonical_raw += ".exe"
 
@@ -631,7 +631,7 @@ class ActionsMixin:
 
             if current_exe.lower() == canonical_path.lower():
                 # We are the canonical exe! Clean up any temporary updater executable
-                temp_exe = os.path.join(current_dir, "CoteabMacro1.exe")
+                temp_exe = os.path.join(current_dir, "FioteabMacro1.exe")
                 if os.path.exists(temp_exe):
                     try:
                         os.remove(temp_exe)
@@ -666,10 +666,10 @@ class ActionsMixin:
             print(f"Failed to normalize executable name: {e}")
             return False
 
-    def _download_exe_to_folder(self, download_url, target_dir, asset_name="CoteabMacro.exe"):
+    def _download_exe_to_folder(self, download_url, target_dir, asset_name="FioteabMacro.exe"):
         os.makedirs(target_dir, exist_ok=True)
 
-        base_name = os.path.basename(str(asset_name or "").strip()) or "CoteabMacro.exe"
+        base_name = os.path.basename(str(asset_name or "").strip()) or "FioteabMacro.exe"
         if not base_name.lower().endswith(".exe"):
             base_name += ".exe"
 
@@ -748,7 +748,7 @@ class ActionsMixin:
             if hasattr(self, "on_update_status") and callable(self.on_update_status):
                 self.on_update_status("downloading")
 
-            guessed_name = os.path.basename(str(download_url).split("?", 1)[0]) or "CoteabMacro.exe"
+            guessed_name = os.path.basename(str(download_url).split("?", 1)[0]) or "FioteabMacro.exe"
             if getattr(sys, "frozen", False):
                 self._download_and_stage_exe_update(download_url, asset_name=guessed_name)
 

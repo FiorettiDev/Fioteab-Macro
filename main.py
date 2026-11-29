@@ -1744,7 +1744,7 @@ def main():
                 from biome_tracker.core import BiomeTracker
                 tracker = BiomeTracker()
                 tracker.debug_mode = debug_mode
-                canonical = _read_cli_value("--coteab-target", "CoteabMacro.exe")
+                canonical = _read_cli_value("--coteab-target", "FioteabMacro.exe")
                 old_pid_raw = _read_cli_value("--coteab-old-pid", "")
                 try: old_pid = int(old_pid_raw) if old_pid_raw else None
                 except Exception: old_pid = None
