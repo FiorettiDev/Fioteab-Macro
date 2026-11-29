@@ -1869,7 +1869,7 @@ class ActionsMixin:
             _autoit_key_up("s")
             return False
         _autoit_key_down("d")
-        if not _sleep(1.5):
+        if not _sleep(1.0):
             _autoit_key_up("d")
             _autoit_key_up("s")
             return False
@@ -1940,6 +1940,8 @@ class ActionsMixin:
         if not self._quest_board_walk(allow_fishing=allow_fishing):
             return
 
+        if not _sleep(0.5):
+            return
         _autoit_key_tap("e")
         if not _sleep(1.0):
             return
