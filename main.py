@@ -18,8 +18,8 @@ current_version = "v2.2.2-hotfix"
 os.environ["COTEAB_MACRO_VERSION"] = current_version
 UPDATE_LATEST_RELEASE_API_URL = "https://api.github.com/repos/FiorettiDev/Fioteab-Macro/releases/latest"
 os.environ["COTEAB_UPDATE_API_URL"] = UPDATE_LATEST_RELEASE_API_URL
-# TEMP: Auto-update is DISABLED.
-UPDATES_DISABLED = True
+# Auto-update enabled for the Fioteab repo releases.
+UPDATES_DISABLED = False
 if UPDATES_DISABLED:
     os.environ["COTEAB_UPDATES_DISABLED"] = "1"
 os.environ["WEBKIT_DISABLE_COMPOSITING_MODE"] = "1"
