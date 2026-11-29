@@ -15,6 +15,7 @@ frontend/dist/
 build/
 dist/
 *.spec.bak
+CHANGESLOG.MD
 
 # Logs / temp
 *.log
