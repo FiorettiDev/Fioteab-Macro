@@ -1,3 +1,11 @@
+# v2.2.1 Sync
+- Merged upstream Coteab-Migrated v2.2.1 into Fioteab, keeping all Fioteab branding and customizations.
+- New Theme Design page with config-driven custom themes (title, version, labels, icons).
+- Auto merchant now reads the local Roblox merchant logs (Mari, Jester, Rin).
+- Added Discord OAuth2 beta authentication.
+- Fishing and reconnect flow improvements, including a new walk-to-fish key sequence.
+- Refreshed auras, biomes, and related game data.
+
 # v2.1.8-hotfix1 (What's new?)
 
 * Egg features (egg collect pathing, checking egg on chat using ocr,...) removed
