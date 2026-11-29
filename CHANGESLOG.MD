@@ -1,4 +1,4 @@
-## 🎉 Update Logs: 29/11/2026 🎉
+##  v2.2.1
 
 - **Upstream Sync (v2.2.1)**: Merged upstream Coteab-Migrated v2.2.1 into the Fioteab fork, keeping all Fioteab branding, credits, and custom behavior.
 - **Theme Design**: New Theme Design page and config-driven themes, including custom macro title, version, labels, and icons.
@@ -9,4 +9,4 @@
 - **Build Tooling**: Added `build.ps1` and a one-file PyInstaller spec.
 - **Data Updates**: Refreshed auras, biomes, and related game data.
 
-*This sync brings the Fioteab fork up to date with upstream v2.2.1 while preserving all fork-specific changes.*
+*This sync brings the Fioteab up to date with coteab v2.2.1 while preserving all fork-specific changes.*
