@@ -1,7 +1,7 @@
 # v2.2.2
 - Added Auto Quest Board: walks to the quest board, reads quests with OCR, and accepts or dismisses them based on your enabled list.
 - Auto Quest Board sends Discord embeds (name, objective, rewards, difficulty color) with a 1-hour per-quest cooldown.
-- Added Quest Board calibrations: Next Quest, Claim/Accept, Dismiss, Exit buttons and a Quest OCR Region.
+- Added Quest Board calibrations: Next Quest, Claim/Accept, Dismiss, Exit buttons and a Quest OCR Region. (DONT FORGET TO SET THESE IN YOUR MACRO CALIBRATIONS)
 - Various stability fixes.
 
 # v2.2.1 Fishing Path Fix
