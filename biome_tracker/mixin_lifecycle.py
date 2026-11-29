@@ -175,6 +175,10 @@ class LifecycleMixin:
         self._merchant_log_event_name = ""
         self._merchant_log_event_pending_name = ""
         self.last_egg_collect_time = datetime.min
+        self._quest_board_running = False
+        self.last_quest_board_time = datetime.min
+        self._questboard_cache = None
+        self._questboard_cache_at = 0.0
         screenshot_dir = os.path.join(os.getcwd(), "images")
         try:
             if os.path.exists(screenshot_dir):
@@ -224,6 +228,9 @@ class LifecycleMixin:
         self.periodical_inventory_interval_var = ConfigVar(self.config, "periodical_inventory_interval", "5")
         self.auto_merchant_in_limbo_var = ConfigVar(self.config, "auto_merchant_in_limbo", False)
         self.auto_claim_quests_var     = ConfigVar(self.config, "auto_claim_daily_quests", False)
+        self.enable_quest_board_var    = ConfigVar(self.config, "enable_quest_board", False)
+        self.quest_board_interval_var  = ConfigVar(self.config, "quest_board_interval_min", "30")
+        self.quest_board_embeds_var    = ConfigVar(self.config, "quest_board_embeds", False)
         self.claim_daily_rewards_var   = ConfigVar(self.config, "claim_daily_rewards", True)
         self.auto_claim_interval_var   = ConfigVar(self.config, "auto_claim_interval", "30")
         self.enable_snowman_var         = ConfigVar(self.config, "enable_snowman_path", False)

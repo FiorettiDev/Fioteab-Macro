@@ -147,6 +147,18 @@ const CALIBRATION_GROUPS: CalibrationGroup[] = [
             { key: "fishing_confirm_sell_all_button", label: "Confirm Sell All Button" },
             { key: "fishing_bugged_ui_pos", label: "Bugged Fishing UI (click when stuck)" },
         ]
+    },
+    {
+        id: "questBoard",
+        label: "Auto Quest Board Calibration",
+        color: "#8b5cf6",
+        fields: [
+            { key: "quest_next_button", label: "Next Quest Button" },
+            { key: "quest_claim_button", label: "Claim Rewards/Accept Button" },
+            { key: "quest_dismiss_button", label: "Dismiss Quest Button" },
+            { key: "quest_exit_button", label: "Exit Button" },
+            { key: "quest_ocr_pos", label: "Quest OCR Region", isRegion: true },
+        ]
     }
 ];
 
@@ -188,6 +200,8 @@ const MOUSE_ACTION_REQUIREMENTS: MouseActionRequirement[] = [
     { page: "Potion Craft", feature: "Potion Auto Craft / Switching", calibrations: ["Potion Crafting Calibration"] },
 
     { page: "Remote", feature: "Remote use item command", calibrations: ["Inventory Click Calibration"] },
+
+    { page: "Quest Board", feature: "Auto Quest Board", calibrations: ["Auto Quest Board Calibration"] },
 ];
 
 function normalizeCalibrationValue(value: unknown, expectedMode: "point" | "region"): number[] | null {

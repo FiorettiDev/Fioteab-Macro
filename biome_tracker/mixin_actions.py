@@ -1733,6 +1733,233 @@ class ActionsMixin:
                     except Exception:
                         pass
 
+    # --- Auto Quest Board ---
+    def quest_board_loop(self):
+        stopevent = self._detection_stop_event
+        while self.detection_running and not stopevent.is_set():
+            try:
+                if not self.config.get("enable_quest_board", False):
+                    if stopevent.wait(2):
+                        return
+                    continue
+                if self.is_fishing_mode_enabled():
+                    if stopevent.wait(2):
+                        return
+                    continue
+                try:
+                    interval = float(self.config.get("quest_board_interval_min", "30"))
+                except Exception:
+                    interval = 30.0
+                if (datetime.now() - getattr(self, "last_quest_board_time", datetime.min)) < timedelta(minutes=interval):
+                    if stopevent.wait(2):
+                        return
+                    continue
+                if self.config.get("enable_idle_mode", False):
+                    if stopevent.wait(2):
+                        return
+                    continue
+                if (
+                    getattr(self, "_br_sc_running", False)
+                    or getattr(self, "_mt_running", False)
+                    or getattr(self, "auto_pop_state", False)
+                    or getattr(self, "on_auto_merchant_state", False)
+                    or getattr(self, "_auto_merchant_running", False)
+                    or getattr(self, "_fishing_busy", False)
+                    or self.reconnecting_state
+                    or getattr(self, "_obby_running", False)
+                    or getattr(self, "_egg_collecting", False)
+                    or getattr(self, "_eden_running", False)
+                    or getattr(self, "_potion_thread_active", False)
+                ):
+                    if stopevent.wait(2):
+                        return
+                    continue
+                if not self.check_roblox_procs():
+                    if stopevent.wait(2):
+                        return
+                    continue
+                self._action_scheduler.enqueue_action(self._scheduled_quest_board, name="quest_board", priority=4)
+                while getattr(self, "_quest_board_running", False) and self.detection_running and not stopevent.wait(0.1):
+                    pass
+                self.last_quest_board_time = datetime.now()
+            except Exception as error:
+                self.error_logging(error, "Error in quest_board_loop")
+                if stopevent.wait(1):
+                    return
+            if stopevent.wait(1):
+                return
+
+    def _scheduled_quest_board(self):
+        self._quest_board_running = True
+        try:
+            self._run_quest_board_cycle_impl(allow_fishing=False)
+        except Exception as e:
+            self.error_logging(e, "Error in _scheduled_quest_board")
+        finally:
+            self._quest_board_running = False
+
+    def _run_quest_board_from_fishing(self):
+        try:
+            if not self.config.get("enable_quest_board", False):
+                return
+            if getattr(self, "_quest_board_running", False):
+                return
+            try:
+                interval = float(self.config.get("quest_board_interval_min", "30"))
+            except Exception:
+                interval = 30.0
+            if (datetime.now() - getattr(self, "last_quest_board_time", datetime.min)) < timedelta(minutes=interval):
+                return
+            self._quest_board_running = True
+            try:
+                self._run_quest_board_cycle_impl(allow_fishing=True)
+                self.last_quest_board_time = datetime.now()
+            finally:
+                self._quest_board_running = False
+        except Exception as e:
+            self._quest_board_running = False
+            self.error_logging(e, "Error in _run_quest_board_from_fishing")
+
+    def _quest_board_click(self, x, y, allow_fishing):
+        try:
+            x = int(x)
+            y = int(y)
+        except Exception:
+            return True
+        if x <= 0 or y <= 0:
+            return True
+        try:
+            autoit.mouse_click("left", x, y, 1, speed=3)
+        except Exception:
+            try:
+                self.Global_MouseClick(x, y)
+            except Exception:
+                pass
+        return self._sleep_with_cancel(0.15, allow_fishing=allow_fishing)
+
+    def _quest_board_walk(self, allow_fishing=False):
+        from .fishing import _autoit_key_down, _autoit_key_up, _autoit_key_tap
+
+        def _sleep(seconds):
+            return self._sleep_with_cancel(seconds, allow_fishing=allow_fishing)
+
+        _autoit_key_down("s")
+        if not _sleep(4.0):
+            _autoit_key_up("s")
+            return False
+        _autoit_key_tap("space")
+        if not _sleep(0.5):
+            _autoit_key_up("s")
+            return False
+        _autoit_key_down("d")
+        if not _sleep(1.5):
+            _autoit_key_up("d")
+            _autoit_key_up("s")
+            return False
+        _autoit_key_up("d")
+        if not _sleep(1.0):
+            _autoit_key_up("s")
+            return False
+        _autoit_key_up("s")
+        _autoit_key_down("right")
+        if not _sleep(2.0):
+            _autoit_key_up("right")
+            return False
+        _autoit_key_up("right")
+        return True
+
+    def _run_quest_board_cycle_impl(self, allow_fishing=False):
+        from .fishing import _autoit_key_tap, _run_respawn_sequence
+        from .quest_board import load_questboard, match_quest
+
+        if not self.detection_running or self._detection_stop_event.is_set():
+            return
+        if self.config.get("enable_idle_mode", False):
+            return
+        if not self.check_roblox_procs():
+            return
+
+        def _should_continue():
+            return self.detection_running and not self._detection_stop_event.is_set()
+
+        def _can_run():
+            return allow_fishing or not self._is_fishing_blocked()
+
+        def _sleep(seconds):
+            return self._sleep_with_cancel(seconds, allow_fishing=allow_fishing)
+
+        self.activate_roblox_window()
+        if not _sleep(0.5):
+            return
+
+        questboard = load_questboard()
+        if not questboard:
+            self.append_log("[QuestBoard] Could not load questboard data.")
+            return
+
+        enabled_map = self.config.get("quest_board_enabled", {}) or {}
+        embeds_enabled = bool(self.config.get("quest_board_embeds", False))
+
+        if not _run_respawn_sequence(
+            sleep_interruptible=_sleep,
+            should_continue=_should_continue,
+            can_run=_can_run,
+            action_delay_seconds=0.0,
+            activate_roblox_cb=self.activate_roblox_window,
+        ):
+            return
+
+        if not self._quest_board_walk(allow_fishing=allow_fishing):
+            return
+
+        _autoit_key_tap("e")
+        if not _sleep(1.0):
+            return
+
+        for _ in range(5):
+            if not _should_continue() or not _can_run():
+                return
+            if not _sleep(0.3):
+                return
+            try:
+                ocr_text = self.extract_text_with_rapidocr(self.config.get("quest_ocr_pos", [0, 0, 0, 0]))
+            except Exception:
+                ocr_text = ""
+            quest_key = match_quest(ocr_text, questboard)
+            quest_title = quest_key or (str(ocr_text).strip() or "Unknown")
+            enabled = bool(enabled_map.get(quest_key, True)) if quest_key else True
+            action = "Accepted" if enabled else "Dismissed"
+            if enabled:
+                self._quest_board_click(*self.config.get("quest_claim_button", [0, 0]), allow_fishing=allow_fishing)
+            else:
+                self._quest_board_click(*self.config.get("quest_dismiss_button", [0, 0]), allow_fishing=allow_fishing)
+            if embeds_enabled:
+                rewards = []
+                if quest_key:
+                    for reward in (questboard.get(quest_key, {}) or {}).get("reward", []) or []:
+                        name = reward.get("name")
+                        amount = reward.get("amount")
+                        if name:
+                            rewards.append(f"{name} x{amount}" if amount else str(name))
+                try:
+                    self.send_quest_board_webhook(quest_title, action, rewards)
+                except Exception:
+                    pass
+            self._quest_board_click(*self.config.get("quest_next_button", [0, 0]), allow_fishing=allow_fishing)
+            if not _sleep(0.4):
+                return
+
+        self._quest_board_click(*self.config.get("quest_exit_button", [0, 0]), allow_fishing=allow_fishing)
+        if not _sleep(0.5):
+            return
+        _run_respawn_sequence(
+            sleep_interruptible=_sleep,
+            should_continue=_should_continue,
+            can_run=_can_run,
+            action_delay_seconds=0.0,
+            activate_roblox_cb=self.activate_roblox_window,
+        )
+
     # --- Easter Egg Collection ---
     def egg_collect_loop(self):
         stopevent = self._detection_stop_event

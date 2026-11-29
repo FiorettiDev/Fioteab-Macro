@@ -518,6 +518,39 @@ class WebhookMixin:
         except Exception as e:
             self.error_logging(e, "Error in send_aura_webhook")
 
+    def send_quest_board_webhook(self, quest_name, action, rewards=None):
+        urls = self.get_webhook_list()
+        if not urls:
+            self.append_log("Webhook URL is missing/not included in the config")
+            return
+        icon_url = "https://i.postimg.cc/rsXpGncL/Noteab-Biome-Tracker.png"
+        current_utc_time = str(datetime.now(timezone.utc))
+        color = 3066993 if action == "Accepted" else 15158332
+        fields = []
+        if rewards:
+            fields.append({
+                "name": "Rewards",
+                "value": "\n".join(str(r) for r in rewards if r) or "None",
+                "inline": False
+            })
+        embed = {
+            "description": f"> ## {quest_name}\n> ### {action}",
+            "color": color,
+            "timestamp": current_utc_time,
+            "fields": fields,
+            "footer": {
+                "text": f"""Fioteab Macro {current_ver}""",
+                "icon_url": icon_url
+            }
+        }
+        payload = {"embeds": [embed]}
+        for webhook_url in urls:
+            try:
+                response = requests.post(webhook_url, json=payload, timeout=8)
+                response.raise_for_status()
+            except Exception as e:
+                self.append_log(f"Failed to send quest board webhook: {e}")
+
     def send_webhook_status(self, status, color=None):
         sent = False
         try:

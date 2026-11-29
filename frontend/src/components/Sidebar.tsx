@@ -41,6 +41,7 @@ const navItems = [
     { section: "Main Features" },
     { id: "fishing", label: "Fishing", icon: "🎣" },
     { id: "merchant", label: "Merchant", icon: "🎭" },
+    { id: "questboard", label: "Quest Board", icon: "📜" },
     { id: "autopopbuff", label: "Auto Pop Buff", icon: "🧪" },
     { id: "auras", label: "Auras", icon: "✨" },
     { id: "movements", label: "Movements", icon: "🗺️" },

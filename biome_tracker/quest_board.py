@@ -1,0 +1,82 @@
+"""Auto Quest Board data loading and matching helpers."""
+
+import json
+import re
+from typing import Any, Callable
+
+QUESTBOARD_URL = (
+    "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/"
+    "refs/heads/main/assets/questboard.json"
+)
+
+DEFAULT_QUEST_TITLES = [
+    "Basic Hunt",
+    "Epic Hunt",
+    "Unique Hunt",
+    "Legendary Hunt",
+    "Mythic Hunt",
+    "Finding a person",
+    "Meditation I",
+    "Meditation II",
+    "Windy Breakthrough",
+    "Snowy Breakthrough",
+    "Rainy Breakthrough",
+    "SandStorm Breakthrough",
+    "Starfall Breakthrough",
+    "Hell Breakthrough",
+    "Corruption Breakthrough",
+    "Null Breakthrough",
+]
+
+
+def default_enabled_map() -> dict[str, bool]:
+    return {title: True for title in DEFAULT_QUEST_TITLES}
+
+
+def _default_fetch(url: str) -> str:
+    import requests
+
+    response = requests.get(url, timeout=8)
+    response.raise_for_status()
+    return response.text
+
+
+def load_questboard(fetch_fn: Callable[[str], str] | None = None) -> dict[str, Any]:
+    fetch = fetch_fn or _default_fetch
+    try:
+        data = json.loads(fetch(QUESTBOARD_URL))
+        if isinstance(data, dict):
+            return data
+    except Exception:
+        pass
+    return {}
+
+
+def normalize_label(text: str) -> str:
+    text = str(text or "").lower().replace("'", "").replace("\u2022", "")
+    return re.sub(r"[^a-z0-9]+", " ", text).strip()
+
+
+def match_quest(ocr_text: str, questboard: dict[str, Any]) -> str | None:
+    if not ocr_text or not questboard:
+        return None
+    norm = normalize_label(ocr_text)
+    if not norm:
+        return None
+    best_key = None
+    best_score = 0.0
+    for key, info in questboard.items():
+        title = str((info or {}).get("quest_title") or key)
+        cand = normalize_label(title)
+        if not cand:
+            continue
+        if cand == norm or norm in cand or cand in norm:
+            return key
+        a, b = set(norm.split()), set(cand.split())
+        if a and b:
+            score = len(a & b) / float(len(a | b))
+            if score > best_score:
+                best_score, best_key = score, key
+    if best_key is not None and best_score >= 0.6:
+        return best_key
+    return None

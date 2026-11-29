@@ -9,6 +9,7 @@ import CalibrationPage from "./pages/CalibrationPage";
 import MiscPage from "./pages/MiscPage";
 import FishingPage from "./pages/FishingPage";
 import MerchantPage from "./pages/MerchantPage";
+import QuestBoardPage from "./pages/QuestBoardPage";
 import AutoPopBuffPage from "./pages/AutoPopBuffPage";
 import AurasPage from "./pages/AurasPage";
 import PotionCraftPage from "./pages/PotionCraftPage";
@@ -64,6 +65,7 @@ const pages: Record<string, React.FC> = {
   misc: MiscPage,
   fishing: FishingPage,
   merchant: MerchantPage,
+  questboard: QuestBoardPage,
   autopopbuff: AutoPopBuffPage,
   auras: AurasPage,
   movements: MovementsPage,

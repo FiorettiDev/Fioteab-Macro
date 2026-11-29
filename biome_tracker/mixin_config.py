@@ -2,6 +2,7 @@
 
 from .base_support import *
 from .config import load_config as core_load_config, save_config as core_save_config
+from .quest_board import default_enabled_map
 
 class ConfigMixin:
     def save_config(self):
@@ -230,6 +231,17 @@ class ConfigMixin:
             "auto_eden_contract": self.config.get("auto_eden_contract", False),
             "eden_contract_button": self.config.get("eden_contract_button", [708, 895]),
             "eden_contract_interval": self.config.get("eden_contract_interval", "2"),
+
+            # ── Auto Quest Board ──
+            "enable_quest_board": self.config.get("enable_quest_board", False),
+            "quest_board_embeds": self.config.get("quest_board_embeds", False),
+            "quest_board_interval_min": self.config.get("quest_board_interval_min", "30"),
+            "quest_board_enabled": self.config.get("quest_board_enabled", {}),
+            "quest_next_button": self.config.get("quest_next_button", [0, 0]),
+            "quest_claim_button": self.config.get("quest_claim_button", [0, 0]),
+            "quest_dismiss_button": self.config.get("quest_dismiss_button", [0, 0]),
+            "quest_exit_button": self.config.get("quest_exit_button", [0, 0]),
+            "quest_ocr_pos": self.config.get("quest_ocr_pos", [0, 0, 0, 0]),
         })
 
         if not config["auto_buff_glitched"]: config["auto_buff_glitched"] = auto_buff_glitched
@@ -504,7 +516,16 @@ class ConfigMixin:
                 "go_to_eden_spawn": False,
                 "auto_eden_contract": False,
                 "eden_contract_button": [708, 895],
-                "eden_contract_interval": "3"
+                "eden_contract_interval": "3",
+                "enable_quest_board": False,
+                "quest_board_embeds": False,
+                "quest_board_interval_min": "30",
+                "quest_board_enabled": default_enabled_map(),
+                "quest_next_button": [0, 0],
+                "quest_claim_button": [0, 0],
+                "quest_dismiss_button": [0, 0],
+                "quest_exit_button": [0, 0],
+                "quest_ocr_pos": [0, 0, 0, 0]
             }
 
             if getattr(self, "biome_data", None):

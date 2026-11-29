@@ -445,6 +445,7 @@ class DetectionMixin:
         self._session_window_reset_performed = False
         self.stop_sent = False
         self.last_egg_collect_time = datetime.min
+        self.last_quest_board_time = datetime.min
         self._disconnect_log_file = None
         self._last_position_disconnect = 0
         self._last_disconnect_time = 0
@@ -495,6 +496,7 @@ class DetectionMixin:
             (self.obby_path_loop, "Obby Path"),
             (self.eden_ocr_check_loop, "Eden OCR Check"),
             (self.eden_contract_loop, "Eden Contract"),
+            (self.quest_board_loop, "Quest Board"),
         ]
         self._detection_threads = []
         for func, name in funcs:
