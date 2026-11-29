@@ -1848,6 +1848,11 @@ class ActionsMixin:
             _autoit_key_up("s")
             return False
         _autoit_key_tap("space")
+        _autoit_key_up("s")
+        if not _sleep(0.1):
+            _autoit_key_up("s")
+            return False
+        _autoit_key_down("s")
         if not _sleep(0.5):
             _autoit_key_up("s")
             return False
