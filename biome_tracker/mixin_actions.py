@@ -1820,6 +1820,18 @@ class ActionsMixin:
             self._quest_board_running = False
             self.error_logging(e, "Error in _run_quest_board_from_fishing")
 
+    def _quest_board_should_send_webhook(self, quest_title):
+        now = time.monotonic()
+        sent = getattr(self, "_quest_board_webhook_sent", None)
+        if not isinstance(sent, dict):
+            sent = {}
+            self._quest_board_webhook_sent = sent
+        last = float(sent.get(quest_title, 0.0) or 0.0)
+        if now - last < 3600.0:
+            return False
+        sent[quest_title] = now
+        return True
+
     def _quest_board_click(self, x, y, allow_fishing):
         try:
             x = int(x)
@@ -1949,7 +1961,7 @@ class ActionsMixin:
             entry = questboard.get(quest_key, {}) if quest_key else {}
             if enabled:
                 self._quest_board_click(*self.config.get("quest_claim_button", [0, 0]), allow_fishing=allow_fishing)
-                if embeds_enabled:
+                if embeds_enabled and self._quest_board_should_send_webhook(quest_title):
                     rewards = []
                     for reward in (entry.get("reward", []) or []):
                         name = reward.get("name")

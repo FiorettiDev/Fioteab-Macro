@@ -179,6 +179,7 @@ class LifecycleMixin:
         self.last_quest_board_time = datetime.min
         self._questboard_cache = None
         self._questboard_cache_at = 0.0
+        self._quest_board_webhook_sent = {}
         screenshot_dir = os.path.join(os.getcwd(), "images")
         try:
             if os.path.exists(screenshot_dir):
