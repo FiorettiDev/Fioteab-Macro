@@ -1,10 +1,12 @@
-# Coteab Macro notice.
+# Fioteab Macro notice.
 ## I. Introduction
-1) New developer??!?
-- Hi everyone. I am Vapure, aka "criticize." or "C". I work with Akito and a few others to maintain this macro. If you have any inquires, feel free to contact us on discord, or by email `work.vapure@gmail.com`.
-- You might have seen me somewhere inside other Sol's RNG related servers.
+1) New developer again??!?
+- Hello yalls, I'm Fio. Coteab stopped development and I decided to make a fork to make some updates and add some features. Dont expect the best D:
+- I'm what many call an addict...
+- I've dabbled with macro's before including multi instance macros, but never publicly released any
+- Full disclosure. This fork has been made with the help of AI. If you don't agree with that, that's fully understandable. Therefor I also won't take any donations myself.
 2) The project.
-- This project is a fork of the original [Noteab's Biome Macro](https://github.com/NotWindyZ/Noteab-Macro/).
+- This project is a fork of the original [Noteab's Biome Macro](https://github.com/NotWindyZ/Noteab-Macro/) and [Coteab Macro](https://github.com/xVapure/Noteab-Macro).
 - Abides by the [Apache 2.0 license](https://github.com/NotWindyZ/Noteab-Macro/blob/main/LICENSE).
 ## II. About Coteab Macro
 1) What does Coteab Macro offer?
@@ -51,4 +53,4 @@
 - Q: Macro spams fish button??<br>
 - A: Recalibrate fishing pixel detection.<br>
 
-- Anything not listed above -- do a full re-installation of the macro. If that still doesn't work, make a suport forum in the Discord server.
+- Anything not listed above -- do a full re-installation of the macro. If that still doesn't work, make a suport forum in the Discord server **(WIP)**.
