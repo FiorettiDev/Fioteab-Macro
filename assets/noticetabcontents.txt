@@ -9,6 +9,12 @@
 - Added Discord OAuth2 beta authentication.
 - Refreshed auras, biomes, and related game data.
 
+# v2.1.8-hotfix1-FioIfied-Release
+- Added Calibrations Import/Export
+- Added Biome Selector (BS) routine (with 2 corresponding calibrations)
+- Temporarily Disabled Auto-Updating
+- Renamed every instance of Coteab to Fioteab (except for the title, i forgot lol but im too lazy to fix now)
+
 # v2.1.8-hotfix1 (What's new?)
 
 * Egg features (egg collect pathing, checking egg on chat using ocr,...) removed
