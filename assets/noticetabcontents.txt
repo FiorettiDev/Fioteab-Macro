@@ -1,3 +1,8 @@
+# v2.2.2-hotfix
+- Fixed fishing not continuing after the Auto Quest Board is triggered.
+- Made both the fishing path and the quest board path more reliable.
+- Added movement scaling to the Auto Quest Board path.
+
 # v2.2.2 Auto Quest Board
 - Added Auto Quest Board: walks to the quest board, reads quests with OCR, and accepts or dismisses them based on your enabled list.
 - Auto Quest Board sends Discord embeds (name, objective, rewards, difficulty color) with a 1-hour per-quest cooldown.
