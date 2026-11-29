@@ -1909,6 +1909,17 @@ class ActionsMixin:
         ):
             return
 
+        collections_x, collections_y = self.config.get("collections_button", [0, 0])
+        if collections_x > 0:
+            self._quest_board_click(collections_x, collections_y, allow_fishing=allow_fishing)
+            if not _sleep(0.6):
+                return
+        exit_x, exit_y = self.config.get("exit_collections_button", [0, 0])
+        if exit_x > 0:
+            self._quest_board_click(exit_x, exit_y, allow_fishing=allow_fishing)
+            if not _sleep(0.2):
+                return
+
         if not self._quest_board_walk(allow_fishing=allow_fishing):
             return
 
