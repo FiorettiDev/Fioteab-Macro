@@ -1852,31 +1852,48 @@ class ActionsMixin:
         return self._sleep_with_cancel(0.15, allow_fishing=allow_fishing)
 
     def _quest_board_walk(self, allow_fishing=False):
-        from .fishing import _autoit_key_down, _autoit_key_up, _autoit_key_tap
+        from .fishing import (
+            NON_VIP_WALK_SPEED_MULTIPLIER,
+            _autoit_key_down,
+            _autoit_key_up,
+            _autoit_key_tap,
+        )
 
         def _sleep(seconds):
             return self._sleep_with_cancel(seconds, allow_fishing=allow_fishing)
 
+        non_vip = bool(self.config.get("non_vip_movement_path", False))
+        walk_mult = NON_VIP_WALK_SPEED_MULTIPLIER if non_vip else 1.0
+        try:
+            playback_mult = float(self.config.get("fishing_playback_multiplier", 1.0))
+        except Exception:
+            playback_mult = 1.0
+        mult = walk_mult * playback_mult
+
         _autoit_key_down("s")
-        if not _sleep(4.0):
+        if not _sleep(4.0 * mult):
             _autoit_key_up("s")
             return False
-        _autoit_key_tap("space")
         _autoit_key_up("s")
+        _autoit_key_down("w")
         if not _sleep(0.1):
-            _autoit_key_up("s")
+            _autoit_key_up("w")
+            return False
+        _autoit_key_up("w")
+        _autoit_key_tap("space")
+        if not _sleep(0.25):
             return False
         _autoit_key_down("s")
-        if not _sleep(0.5):
+        if not _sleep(0.5 * mult):
             _autoit_key_up("s")
             return False
         _autoit_key_down("d")
-        if not _sleep(1.0):
+        if not _sleep(1.0 * mult):
             _autoit_key_up("d")
             _autoit_key_up("s")
             return False
         _autoit_key_up("d")
-        if not _sleep(1.0):
+        if not _sleep(1.0 * mult):
             _autoit_key_up("s")
             return False
         _autoit_key_up("s")
