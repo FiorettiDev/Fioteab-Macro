@@ -342,6 +342,25 @@ class Api:
             return self._tracker.biome_data
         return {}
 
+    def test_quest_board_webhook(self):
+        if not self._tracker:
+            return {"success": False, "error": "Tracker not ready"}
+        samples = [
+            ("Basic Hunt", "Roll set Basic rarity Aura. (1-998)", ["Lucky Potion x5", "Speed Potion x5"], 1),
+            ("Epic Hunt", "Roll set Epic rarity Aura. (999-9998)", ["Lucky Potion x10", "Speed Potion x10"], 2),
+            ("Unique Hunt", "Roll set Unique rarity Aura. (9999-99998)", ["Lucky Potion x25", "Speed Potion x25"], 3),
+            ("Legendary Hunt", "Roll set Legendary rarity Aura. (99999-999998)", ["Lucky Potion x100", "Speed Potion x100"], 4),
+            ("Mythic Hunt", "Roll set Mythic rarity Aura. (999999-9999998)", ["Lucky Potion x1000", "Speed Potion x1000"], 5),
+        ]
+        try:
+            for name, objective, rewards, difficulty in samples:
+                self._tracker.send_quest_board_webhook(
+                    name, "Accepted", rewards, raw_text=name, objective=objective, difficulty=difficulty
+                )
+            return {"success": True}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
     def open_appdata(self):
         try:
             os.startfile(str(APPDATA_BASE))
