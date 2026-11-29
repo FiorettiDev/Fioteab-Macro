@@ -526,7 +526,7 @@ class WebhookMixin:
         icon_url = "https://i.postimg.cc/rsXpGncL/Noteab-Biome-Tracker.png"
         current_utc_time = str(datetime.now(timezone.utc))
         difficulty_colors = {
-            1: 0xFFFFFF,
+            1: 0xFEFEFE,
             2: 0xC57ED3,
             3: 0xBE7418,
             4: 0xF7F917,
