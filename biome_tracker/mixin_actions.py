@@ -397,7 +397,7 @@ class ActionsMixin:
         return ranked[0][0]
 
     def load_notice_tab(self):
-        url = "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/assets/noticetabcontents.txt"
+        url = "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/noticetabcontents.txt"
         data = ""
         try:
             r = requests.get(url, timeout=10)
