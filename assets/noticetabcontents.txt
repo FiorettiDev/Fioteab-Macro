@@ -1,9 +1,12 @@
 # v2.2.1 Sync
+- Fixed majority of bugs reported from v2.2.0 including memory leaks, Remote Access not working. What else?
+- Fixed issues with auto merchant.
+- Improved auto merchant with merchant detection from logs reimplemented and improved OCR methods.
+- Improved fishing x merchants, it is very compatible with fishing now and makes a lot of fishing points even with this option on.
+- Fixed a few bugs with fishing, made selling upon rejoining optional AND path to fishing upon start optional.
 - Merged upstream Coteab-Migrated v2.2.1 into Fioteab, keeping all Fioteab branding and customizations.
 - New Theme Design page with config-driven custom themes (title, version, labels, icons).
-- Auto merchant now reads the local Roblox merchant logs (Mari, Jester, Rin).
 - Added Discord OAuth2 beta authentication.
-- Fishing and reconnect flow improvements, including a new walk-to-fish key sequence.
 - Refreshed auras, biomes, and related game data.
 
 # v2.1.8-hotfix1 (What's new?)
