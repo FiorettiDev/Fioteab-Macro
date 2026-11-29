@@ -1941,9 +1941,10 @@ class ActionsMixin:
                 ocr_text = self.extract_text_with_rapidocr(self.config.get("quest_ocr_pos", [0, 0, 0, 0]))
             except Exception:
                 ocr_text = ""
-            quest_key = match_quest(ocr_text, questboard)
-            quest_title = quest_key or (str(ocr_text).strip() or "Unknown")
-            enabled = bool(enabled_map.get(quest_key, True)) if quest_key else True
+            raw_text = str(ocr_text or "").strip()
+            quest_key = match_quest(raw_text, questboard)
+            quest_title = quest_key or "Unknown"
+            enabled = bool(enabled_map.get(quest_key, False)) if quest_key else False
             action = "Accepted" if enabled else "Dismissed"
             if enabled:
                 self._quest_board_click(*self.config.get("quest_claim_button", [0, 0]), allow_fishing=allow_fishing)
@@ -1958,7 +1959,7 @@ class ActionsMixin:
                         if name:
                             rewards.append(f"{name} x{amount}" if amount else str(name))
                 try:
-                    self.send_quest_board_webhook(quest_title, action, rewards)
+                    self.send_quest_board_webhook(quest_title, action, rewards, raw_text)
                 except Exception:
                     pass
             self._quest_board_click(*self.config.get("quest_next_button", [0, 0]), allow_fishing=allow_fishing)

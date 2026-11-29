@@ -2,6 +2,7 @@
 
 import json
 import re
+import difflib
 from typing import Any, Callable
 
 QUESTBOARD_URL = (
@@ -57,7 +58,7 @@ def normalize_label(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
-def match_quest(ocr_text: str, questboard: dict[str, Any]) -> str | None:
+def match_quest(ocr_text: str, questboard: dict[str, Any], threshold: float = 0.5) -> str | None:
     if not ocr_text or not questboard:
         return None
     norm = normalize_label(ocr_text)
@@ -72,11 +73,12 @@ def match_quest(ocr_text: str, questboard: dict[str, Any]) -> str | None:
             continue
         if cand == norm or norm in cand or cand in norm:
             return key
+        ratio = difflib.SequenceMatcher(None, norm, cand).ratio()
         a, b = set(norm.split()), set(cand.split())
-        if a and b:
-            score = len(a & b) / float(len(a | b))
-            if score > best_score:
-                best_score, best_key = score, key
-    if best_key is not None and best_score >= 0.6:
+        overlap = (len(a & b) / float(len(a | b))) if (a and b) else 0.0
+        score = max(ratio, overlap)
+        if score > best_score:
+            best_score, best_key = score, key
+    if best_key is not None and best_score >= threshold:
         return best_key
     return None

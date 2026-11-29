@@ -518,7 +518,7 @@ class WebhookMixin:
         except Exception as e:
             self.error_logging(e, "Error in send_aura_webhook")
 
-    def send_quest_board_webhook(self, quest_name, action, rewards=None):
+    def send_quest_board_webhook(self, quest_name, action, rewards=None, raw_text=None):
         urls = self.get_webhook_list()
         if not urls:
             self.append_log("Webhook URL is missing/not included in the config")
@@ -527,6 +527,12 @@ class WebhookMixin:
         current_utc_time = str(datetime.now(timezone.utc))
         color = 3066993 if action == "Accepted" else 15158332
         fields = []
+        if raw_text:
+            fields.append({
+                "name": "OCR",
+                "value": str(raw_text)[:1024] or "None",
+                "inline": False
+            })
         if rewards:
             fields.append({
                 "name": "Rewards",
