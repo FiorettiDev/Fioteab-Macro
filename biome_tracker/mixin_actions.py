@@ -479,7 +479,7 @@ class ActionsMixin:
     def _get_update_api_url(self):
         return (
             os.environ.get("COTEAB_UPDATE_API_URL")
-            or "https://api.github.com/repos/xVapure/Noteab-Macro/releases/latest"
+            or "https://api.github.com/repos/FiorettiDev/Fioteab-Macro/releases/latest"
         )
 
     def _updates_enabled(self):
@@ -517,6 +517,10 @@ class ActionsMixin:
             return "", ""
 
         preferred = {
+            "fioteabmacro.exe",
+            "fioteab macro.exe",
+            "fioteab_macro.exe",
+            "fioteab-macro.exe",
             "coteabmacro.exe",
             "coteab macro.exe",
             "coteab_macro.exe",

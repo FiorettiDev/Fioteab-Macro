@@ -464,7 +464,7 @@ class GuiMixin:
         def _check_latest():
             current_version = current_ver
             try:
-                response = requests.get("https://api.github.com/repos/xVapure/Noteab-Macro/releases/latest", timeout=10)
+                response = requests.get("https://api.github.com/repos/FiorettiDev/Fioteab-Macro/releases/latest", timeout=10)
                 response.raise_for_status()
                 latest_release = response.json()
                 latest_version = latest_release.get("tag_name") or latest_release.get("name") or ""

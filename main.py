@@ -16,11 +16,10 @@ import sys
 # for future people that is reading the open source code, hello :p
 current_version = "v2.2.1_test32"
 os.environ["COTEAB_MACRO_VERSION"] = current_version
-UPDATE_LATEST_RELEASE_API_URL = "https://api.github.com/repos/xVapure/Noteab-Macro/releases/latest"
+UPDATE_LATEST_RELEASE_API_URL = "https://api.github.com/repos/FiorettiDev/Fioteab-Macro/releases/latest"
 os.environ["COTEAB_UPDATE_API_URL"] = UPDATE_LATEST_RELEASE_API_URL
-# TEMP: Auto-update is DISABLED until this fork has its own GitHub releases.
-# To re-enable: set UPDATES_DISABLED = False.
-UPDATES_DISABLED = True
+# Auto-update enabled for the Fioteab repo releases.
+UPDATES_DISABLED = False
 if UPDATES_DISABLED:
     os.environ["COTEAB_UPDATES_DISABLED"] = "1"
 os.environ["WEBKIT_DISABLE_COMPOSITING_MODE"] = "1"
