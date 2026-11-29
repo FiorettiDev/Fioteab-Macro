@@ -518,25 +518,42 @@ class WebhookMixin:
         except Exception as e:
             self.error_logging(e, "Error in send_aura_webhook")
 
-    def send_quest_board_webhook(self, quest_name, action, rewards=None, raw_text=None):
+    def send_quest_board_webhook(self, quest_name, action, rewards=None, raw_text=None, objective=None, difficulty=None):
         urls = self.get_webhook_list()
         if not urls:
             self.append_log("Webhook URL is missing/not included in the config")
             return
         icon_url = "https://i.postimg.cc/rsXpGncL/Noteab-Biome-Tracker.png"
         current_utc_time = str(datetime.now(timezone.utc))
-        color = 3066993 if action == "Accepted" else 15158332
+        difficulty_colors = {
+            1: 0xFFFFFF,
+            2: 0xC57ED3,
+            3: 0xBE7418,
+            4: 0xF7F917,
+            5: 0xF554EF,
+        }
+        try:
+            diff = int(difficulty)
+        except Exception:
+            diff = None
+        color = difficulty_colors.get(diff, 0x7C5BF5)
         fields = []
-        if raw_text:
+        if objective:
             fields.append({
-                "name": "OCR",
-                "value": str(raw_text)[:1024] or "None",
+                "name": "Objective",
+                "value": str(objective)[:1024] or "None",
                 "inline": False
             })
         if rewards:
             fields.append({
                 "name": "Rewards",
                 "value": "\n".join(str(r) for r in rewards if r) or "None",
+                "inline": False
+            })
+        if raw_text:
+            fields.append({
+                "name": "OCR",
+                "value": str(raw_text)[:1024] or "None",
                 "inline": False
             })
         embed = {

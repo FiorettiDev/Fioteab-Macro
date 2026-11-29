@@ -1946,22 +1946,29 @@ class ActionsMixin:
             quest_title = quest_key or "Unknown"
             enabled = bool(enabled_map.get(quest_key, False)) if quest_key else False
             action = "Accepted" if enabled else "Dismissed"
+            entry = questboard.get(quest_key, {}) if quest_key else {}
             if enabled:
                 self._quest_board_click(*self.config.get("quest_claim_button", [0, 0]), allow_fishing=allow_fishing)
-            else:
-                self._quest_board_click(*self.config.get("quest_dismiss_button", [0, 0]), allow_fishing=allow_fishing)
-            if embeds_enabled:
-                rewards = []
-                if quest_key:
-                    for reward in (questboard.get(quest_key, {}) or {}).get("reward", []) or []:
+                if embeds_enabled:
+                    rewards = []
+                    for reward in (entry.get("reward", []) or []):
                         name = reward.get("name")
                         amount = reward.get("amount")
                         if name:
                             rewards.append(f"{name} x{amount}" if amount else str(name))
-                try:
-                    self.send_quest_board_webhook(quest_title, action, rewards, raw_text)
-                except Exception:
-                    pass
+                    try:
+                        self.send_quest_board_webhook(
+                            quest_title,
+                            action,
+                            rewards,
+                            raw_text,
+                            entry.get("objective"),
+                            entry.get("difficulty"),
+                        )
+                    except Exception:
+                        pass
+            else:
+                self._quest_board_click(*self.config.get("quest_dismiss_button", [0, 0]), allow_fishing=allow_fishing)
             self._quest_board_click(*self.config.get("quest_next_button", [0, 0]), allow_fishing=allow_fishing)
             if not _sleep(0.4):
                 return
