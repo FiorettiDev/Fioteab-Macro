@@ -1801,24 +1801,26 @@ class ActionsMixin:
     def _run_quest_board_from_fishing(self):
         try:
             if not self.config.get("enable_quest_board", False):
-                return
+                return False
             if getattr(self, "_quest_board_running", False):
-                return
+                return False
             try:
                 interval = float(self.config.get("quest_board_interval_min", "30"))
             except Exception:
                 interval = 30.0
             if (datetime.now() - getattr(self, "last_quest_board_time", datetime.min)) < timedelta(minutes=interval):
-                return
+                return False
             self._quest_board_running = True
             try:
                 self._run_quest_board_cycle_impl(allow_fishing=True)
                 self.last_quest_board_time = datetime.now()
             finally:
                 self._quest_board_running = False
+            return True
         except Exception as e:
             self._quest_board_running = False
             self.error_logging(e, "Error in _run_quest_board_from_fishing")
+            return False
 
     def _quest_board_should_send_webhook(self, quest_title):
         now = time.monotonic()

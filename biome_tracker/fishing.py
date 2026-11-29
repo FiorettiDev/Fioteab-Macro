@@ -722,7 +722,7 @@ def run_fishing_loop(
     merchant_event_lock=None,
     on_f2_pressed_cb: Callable[[], None] | None = None,
     is_failsafe_ignored_cb: Callable[[], bool] | None = None,
-    run_quest_board_cb: Callable[[], None] | None = None,
+    run_quest_board_cb: Callable[[], bool] | None = None,
 ) -> None:
     stop_event = stop_event or threading.Event()
     config_provider = config_provider or _load_config_file
@@ -1330,9 +1330,13 @@ def run_fishing_loop(
 
             if run_quest_board_cb is not None:
                 try:
-                    run_quest_board_cb()
+                    quest_board_ran = bool(run_quest_board_cb())
                 except Exception:
-                    pass
+                    quest_board_ran = False
+                if quest_board_ran:
+                    was_runnable = False
+                    last_start_fishing_click_at = None
+                    continue
                 if not _should_continue() or not _can_run():
                     continue
 
