@@ -112,20 +112,6 @@ export default function QuestBoardPage() {
                         </div>
                     </>
                 )}
-
-                <button
-                    className="btn btn-secondary"
-                    style={{ marginTop: "10px" }}
-                    onClick={async () => {
-                        try {
-                            await window.pywebview?.api?.test_quest_board_webhook?.();
-                        } catch (e) {
-                            console.error(e);
-                        }
-                    }}
-                >
-                    Test Webhook
-                </button>
             </div>
 
             <div className="card">

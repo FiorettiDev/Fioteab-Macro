@@ -16,6 +16,8 @@ import sys
 # for future people that is reading the open source code, hello :p
 current_version = "v2.2.2-hotfix"
 os.environ["COTEAB_MACRO_VERSION"] = current_version
+# Toggle: show the "Debug Testing" tab (temporary testing features).
+DEBUG_TESTING_ENABLED = False
 UPDATE_LATEST_RELEASE_API_URL = "https://api.github.com/repos/FiorettiDev/Fioteab-Macro/releases/latest"
 os.environ["COTEAB_UPDATE_API_URL"] = UPDATE_LATEST_RELEASE_API_URL
 # TEMP: Auto-update is DISABLED.
@@ -311,8 +313,21 @@ class Api:
     def get_config(self):
         t = self._tracker
         if t and isinstance(getattr(t, 'config', None), dict) and t.config:
-            return t.config
-        return load_config()
+            cfg = dict(t.config)
+        else:
+            cfg = dict(load_config())
+        cfg["debug_testing_enabled"] = DEBUG_TESTING_ENABLED
+        return cfg
+
+    def get_debug_log(self):
+        t = self._tracker
+        logs = getattr(t, "logs", None) if t else None
+        if not isinstance(logs, list):
+            return []
+        return list(logs[-200:])
+
+    def is_debug_testing_enabled(self):
+        return DEBUG_TESTING_ENABLED
 
     def get_screen_resolution(self):
         try:

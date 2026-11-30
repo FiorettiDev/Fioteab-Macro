@@ -52,6 +52,7 @@ const navItems = [
     { section: "Others" },
     { id: "credits", label: "Credits", icon: "💜" },
     { id: "donations", label: "Donations <3", icon: "💎" },
+    { id: "debugtesting", label: "Debug Testing", icon: "🐛" },
 ];
 
 export default function Sidebar({ activeTab, onTabChange, isGlitching, macroVersion }: SidebarProps) {
@@ -67,6 +68,10 @@ export default function Sidebar({ activeTab, onTabChange, isGlitching, macroVers
     const customLabels = isCustom ? (config?.custom_labels || {}) : {};
     const customIcons = isCustom ? (config?.custom_icons || {}) : {};
 
+    const visibleNavItems = navItems.filter(
+        (item) => !("id" in item) || item.id !== "debugtesting" || config?.debug_testing_enabled
+    );
+
     return (
         <div className="sidebar" style={{ position: "relative" }}>
             {isGlitching && <GlitchOverlay />}
@@ -80,7 +85,7 @@ export default function Sidebar({ activeTab, onTabChange, isGlitching, macroVers
             </div>
 
             <div className="sidebar-nav">
-                {navItems.map((item, i) => {
+                {visibleNavItems.map((item, i) => {
                     if ("section" in item && item.section) {
                         return (
                             <div key={`s-${i}`} className="sidebar-section-label">
