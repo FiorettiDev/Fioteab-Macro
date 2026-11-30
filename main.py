@@ -497,6 +497,20 @@ class Api:
         except Exception as e:
             return {"success": False, "error": str(e)}
 
+    def test_ocr_failsafe(self, expected):
+        t = self._tracker
+        if not t:
+            return {"success": False, "error": "Tracker not ready"}
+        try:
+            region = t.config.get("first_item_slot_ocr_pos", [0, 0, 80, 80])
+            x, y, w, h = [int(v) for v in region]
+            texts = t.extract_text_candidates((x, y, w, h), single_pass=True)
+            raw = " | ".join(v for v in texts if v)
+            matched = t._ocr_first_slot_matches(str(expected or ""), ignore_enable=True)
+            return {"success": True, "raw": raw, "result": "Matched" if matched else "Rejected"}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
     def open_appdata(self):
         try:
             os.startfile(str(APPDATA_BASE))

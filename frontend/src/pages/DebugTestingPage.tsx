@@ -11,6 +11,9 @@ export default function DebugTestingPage() {
     const [repeat, setRepeat] = useState(1);
     const [ocrResult, setOcrResult] = useState<any>(null);
     const [ocrLoading, setOcrLoading] = useState(false);
+    const [failsafeExpected, setFailsafeExpected] = useState("");
+    const [failsafeResult, setFailsafeResult] = useState<any>(null);
+    const [failsafeLoading, setFailsafeLoading] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -56,6 +59,19 @@ export default function DebugTestingPage() {
             setOcrResult({ success: false, error: String(e) });
         } finally {
             setOcrLoading(false);
+        }
+    };
+
+    const testFailsafe = async () => {
+        setFailsafeLoading(true);
+        try {
+            const res = await window.pywebview?.api?.test_ocr_failsafe?.(failsafeExpected);
+            setFailsafeResult(res || null);
+        } catch (e) {
+            console.error(e);
+            setFailsafeResult({ success: false, error: String(e) });
+        } finally {
+            setFailsafeLoading(false);
         }
     };
 
@@ -135,6 +151,39 @@ export default function DebugTestingPage() {
                             </>
                         ) : (
                             <div style={{ color: "red" }}>Error: {ocrResult.error}</div>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            <div className="card">
+                <div className="card-header">
+                    <div className="card-icon">🛡️</div>
+                    <div>
+                        <h3>OCR Failsafe</h3>
+                        <p>Test automated actions OCR failsafe</p>
+                    </div>
+                </div>
+                <div className="duration-input" style={{ marginBottom: "10px" }}>
+                    <label className="form-label">Expected item:</label>
+                    <input
+                        className="form-input"
+                        value={failsafeExpected}
+                        onChange={(e) => setFailsafeExpected(e.target.value)}
+                    />
+                </div>
+                <button className="btn btn-secondary" disabled={failsafeLoading} onClick={testFailsafe}>
+                    {failsafeLoading ? "Reading..." : "Test OCR Failsafe"}
+                </button>
+                {failsafeResult && (
+                    <div style={{ marginTop: "10px", fontFamily: "monospace", fontSize: "12px", whiteSpace: "pre-wrap" }}>
+                        {failsafeResult.success ? (
+                            <>
+                                <div>Raw OCR: {failsafeResult.raw || "(empty)"}</div>
+                                <div>Result: <strong>{failsafeResult.result}</strong></div>
+                            </>
+                        ) : (
+                            <div style={{ color: "red" }}>Error: {failsafeResult.error}</div>
                         )}
                     </div>
                 )}

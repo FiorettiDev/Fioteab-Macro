@@ -4494,8 +4494,8 @@ class ActionsMixin:
         finally:
             self.on_auto_merchant_state = False
 
-    def _ocr_first_slot_matches(self, expected):
-        if not self.config.get("enable_ocr_failsafe", False):
+    def _ocr_first_slot_matches(self, expected, ignore_enable=False):
+        if not ignore_enable and not self.config.get("enable_ocr_failsafe", False):
             return True
         ocr_pos = self.config.get("first_item_slot_ocr_pos", [0, 0, 80, 80])
         try:
