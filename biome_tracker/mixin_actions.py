@@ -1851,7 +1851,7 @@ class ActionsMixin:
                 pass
         return self._sleep_with_cancel(0.15, allow_fishing=allow_fishing)
 
-    def _quest_board_walk(self, allow_fishing=False, speed_multiplier_override=None):
+    def _quest_board_walk(self, allow_fishing=False, speed_multiplier_override=None, sleep_fn=None):
         from .fishing import (
             NON_VIP_WALK_SPEED_MULTIPLIER,
             _autoit_key_down,
@@ -1860,6 +1860,9 @@ class ActionsMixin:
         )
 
         def _sleep(seconds):
+            if sleep_fn is not None:
+                sleep_fn(seconds)
+                return True
             return self._sleep_with_cancel(seconds, allow_fishing=allow_fishing)
 
         if speed_multiplier_override is not None:

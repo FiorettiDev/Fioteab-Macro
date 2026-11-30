@@ -427,7 +427,11 @@ class Api:
                     speed_multiplier=mult,
                 )
             elif key == "questboard":
-                ok = t._quest_board_walk(allow_fishing=True, speed_multiplier_override=mult)
+                ok = t._quest_board_walk(
+                    allow_fishing=True,
+                    speed_multiplier_override=mult,
+                    sleep_fn=lambda s: time.sleep(max(0.0, float(s))),
+                )
             elif key in ("egg", "obby", "eden"):
                 filename = {"egg": "egg_route1.json", "obby": "obby.json", "eden": "eden.json"}[key]
                 events = _load_egg_route_events(Path(os.path.join(os.getcwd(), "paths", filename)))
