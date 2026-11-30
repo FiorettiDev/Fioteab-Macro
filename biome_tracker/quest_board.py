@@ -58,12 +58,12 @@ def normalize_label(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
-def match_quest(ocr_text: str, questboard: dict[str, Any], threshold: float = 0.5) -> str | None:
+def match_quest_scored(ocr_text: str, questboard: dict[str, Any], threshold: float = 0.5) -> tuple[str | None, float]:
     if not ocr_text or not questboard:
-        return None
+        return None, 0.0
     norm = normalize_label(ocr_text)
     if not norm:
-        return None
+        return None, 0.0
     best_key = None
     best_score = 0.0
     for key, info in questboard.items():
@@ -72,7 +72,7 @@ def match_quest(ocr_text: str, questboard: dict[str, Any], threshold: float = 0.
         if not cand:
             continue
         if cand == norm or norm in cand or cand in norm:
-            return key
+            return key, 1.0
         ratio = difflib.SequenceMatcher(None, norm, cand).ratio()
         a, b = set(norm.split()), set(cand.split())
         overlap = (len(a & b) / float(len(a | b))) if (a and b) else 0.0
@@ -80,5 +80,10 @@ def match_quest(ocr_text: str, questboard: dict[str, Any], threshold: float = 0.
         if score > best_score:
             best_score, best_key = score, key
     if best_key is not None and best_score >= threshold:
-        return best_key
-    return None
+        return best_key, best_score
+    return None, best_score
+
+
+def match_quest(ocr_text: str, questboard: dict[str, Any], threshold: float = 0.5) -> str | None:
+    key, _ = match_quest_scored(ocr_text, questboard, threshold)
+    return key

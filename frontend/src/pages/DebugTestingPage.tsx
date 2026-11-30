@@ -10,6 +10,8 @@ export default function DebugTestingPage() {
     const [vip, setVip] = useState(false);
     const [testing, setTesting] = useState(false);
     const [repeat, setRepeat] = useState(1);
+    const [ocrResult, setOcrResult] = useState<any>(null);
+    const [ocrLoading, setOcrLoading] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -53,6 +55,19 @@ export default function DebugTestingPage() {
             console.error(e);
         } finally {
             setTesting(false);
+        }
+    };
+
+    const testOcr = async () => {
+        setOcrLoading(true);
+        try {
+            const res = await window.pywebview?.api?.test_quest_ocr?.();
+            setOcrResult(res || null);
+        } catch (e) {
+            console.error(e);
+            setOcrResult({ success: false, error: String(e) });
+        } finally {
+            setOcrLoading(false);
         }
     };
 
@@ -122,6 +137,32 @@ export default function DebugTestingPage() {
                 <button className="btn btn-secondary" disabled={testing} onClick={testPath}>
                     {testing ? "Testing..." : "Test Path"}
                 </button>
+            </div>
+
+            <div className="card">
+                <div className="card-header">
+                    <div className="card-icon">🔤</div>
+                    <div>
+                        <h3>Quest Board OCR</h3>
+                        <p>Read the quest board OCR region</p>
+                    </div>
+                </div>
+                <button className="btn btn-secondary" disabled={ocrLoading} onClick={testOcr}>
+                    {ocrLoading ? "Reading..." : "Test OCR"}
+                </button>
+                {ocrResult && (
+                    <div style={{ marginTop: "10px", fontFamily: "monospace", fontSize: "12px", whiteSpace: "pre-wrap" }}>
+                        {ocrResult.success ? (
+                            <>
+                                <div>Decision: <strong>{ocrResult.decision}</strong></div>
+                                <div>Raw OCR: {ocrResult.raw || "(empty)"}</div>
+                                <div>Fuzzy: {ocrResult.title} (score {ocrResult.score})</div>
+                            </>
+                        ) : (
+                            <div style={{ color: "red" }}>Error: {ocrResult.error}</div>
+                        )}
+                    </div>
+                )}
             </div>
 
             <div className="card">

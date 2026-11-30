@@ -469,6 +469,34 @@ class Api:
         except Exception as e:
             return {"success": False, "error": str(e)}
 
+    def test_quest_ocr(self):
+        t = self._tracker
+        if not t:
+            return {"success": False, "error": "Tracker not ready"}
+        try:
+            from biome_tracker.quest_board import load_questboard, match_quest_scored
+            questboard = load_questboard()
+            if not questboard:
+                return {"success": False, "error": "Could not load questboard data"}
+            region = t.config.get("quest_ocr_pos", [0, 0, 0, 0])
+            try:
+                raw = t.extract_text_with_rapidocr(region)
+            except Exception as e:
+                return {"success": False, "error": f"OCR failed: {e}"}
+            raw = str(raw or "").strip()
+            key, score = match_quest_scored(raw, questboard)
+            enabled_map = t.config.get("quest_board_enabled", {}) or {}
+            enabled = bool(enabled_map.get(key, False)) if key else False
+            return {
+                "success": True,
+                "raw": raw,
+                "title": key or "Unknown",
+                "score": round(float(score), 3),
+                "decision": "Accepted" if enabled else "Dismissed",
+            }
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
     def open_appdata(self):
         try:
             os.startfile(str(APPDATA_BASE))
