@@ -384,6 +384,17 @@ class Api:
             t.activate_roblox_window()
         except Exception:
             pass
+        try:
+            hwnds = t._find_roblox_hwnds()
+            if hwnds:
+                hwnd = hwnds[0]
+                if win32gui.IsIconic(hwnd):
+                    win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+                win32gui.BringWindowToTop(hwnd)
+                win32gui.SetForegroundWindow(hwnd)
+        except Exception:
+            pass
+        time.sleep(0.5)
         mult = 1.22 if non_vip else 1.0
         try:
             from biome_tracker.fishing import (
