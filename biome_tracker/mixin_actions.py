@@ -1892,7 +1892,7 @@ class ActionsMixin:
             _autoit_key_up("space")
             return False
         _autoit_key_up("space")
-        if not _sleep(0.1):
+        if not _sleep(0.2):
             return False
         _autoit_key_down("s")
         if not _sleep(0.5 * mult):
