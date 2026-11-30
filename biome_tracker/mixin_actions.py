@@ -1898,11 +1898,10 @@ class ActionsMixin:
         if not _sleep(0.5 * mult):
             _autoit_key_up("s")
             return False
-        _autoit_key_down("d")
         if not _sleep(1.0 * mult):
-            _autoit_key_up("d")
             _autoit_key_up("s")
             return False
+        _autoit_key_down("d")
         if not _sleep(1.0 * mult):
             _autoit_key_up("d")
             _autoit_key_up("s")
