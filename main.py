@@ -17,7 +17,7 @@ import sys
 current_version = "v2.2.2-hotfix"
 os.environ["COTEAB_MACRO_VERSION"] = current_version
 # Toggle: show the "Debug Testing" tab (temporary testing features).
-DEBUG_TESTING_ENABLED = False
+DEBUG_TESTING_ENABLED = True
 UPDATE_LATEST_RELEASE_API_URL = "https://api.github.com/repos/FiorettiDev/Fioteab-Macro/releases/latest"
 os.environ["COTEAB_UPDATE_API_URL"] = UPDATE_LATEST_RELEASE_API_URL
 # TEMP: Auto-update is DISABLED.
@@ -373,6 +373,64 @@ class Api:
                     name, "Accepted", rewards, raw_text=name, objective=objective, difficulty=difficulty
                 )
             return {"success": True}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+    def test_path(self, path_key, non_vip=False):
+        t = self._tracker
+        if not t:
+            return {"success": False, "error": "Tracker not ready"}
+        try:
+            t.activate_roblox_window()
+        except Exception:
+            pass
+        mult = 1.22 if non_vip else 1.0
+        try:
+            from biome_tracker.fishing import (
+                _run_walk_to_fish_path,
+                _run_walk_to_sell_fish_path,
+            )
+            from biome_tracker.egg_collect import _load_egg_route_events, _replay_egg_path
+            from pathlib import Path
+
+            def _sleep(seconds, poll=0.01):
+                time.sleep(max(0.0, float(seconds)))
+                return True
+
+            def _always():
+                return True
+
+            key = str(path_key or "").lower()
+            if key == "fishing":
+                ok = _run_walk_to_fish_path(
+                    sleep_interruptible=_sleep,
+                    should_continue=_always,
+                    can_run=_always,
+                    speed_multiplier=mult,
+                )
+            elif key == "sell":
+                ok = _run_walk_to_sell_fish_path(
+                    sleep_interruptible=_sleep,
+                    should_continue=_always,
+                    can_run=_always,
+                    speed_multiplier=mult,
+                )
+            elif key == "questboard":
+                ok = t._quest_board_walk(allow_fishing=True, speed_multiplier_override=mult)
+            elif key in ("egg", "obby", "eden"):
+                filename = {"egg": "egg_route1.json", "obby": "obby.json", "eden": "eden.json"}[key]
+                events = _load_egg_route_events(Path(os.path.join(os.getcwd(), "paths", filename)))
+                if not events:
+                    return {"success": False, "error": f"No movement events in {filename}"}
+                ok = _replay_egg_path(
+                    events=events,
+                    should_continue=_always,
+                    can_run=_always,
+                    speed_multiplier=mult,
+                )
+            else:
+                return {"success": False, "error": f"Unknown path: {path_key}"}
+            return {"success": bool(ok)}
         except Exception as e:
             return {"success": False, "error": str(e)}
 

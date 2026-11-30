@@ -1,10 +1,14 @@
 import { useConfig } from "../contexts/ConfigContext";
+import ToggleSwitch from "../components/ToggleSwitch";
 import { useEffect, useState } from "react";
 
 export default function DebugTestingPage() {
     const { error } = useConfig();
     const [logs, setLogs] = useState<string[]>([]);
     const [sending, setSending] = useState(false);
+    const [path, setPath] = useState("fishing");
+    const [vip, setVip] = useState(false);
+    const [testing, setTesting] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -37,6 +41,17 @@ export default function DebugTestingPage() {
         }
     };
 
+    const testPath = async () => {
+        setTesting(true);
+        try {
+            await window.pywebview?.api?.test_path?.(path, !vip);
+        } catch (e) {
+            console.error(e);
+        } finally {
+            setTesting(false);
+        }
+    };
+
     return (
         <>
             <div className="page-header">
@@ -54,6 +69,43 @@ export default function DebugTestingPage() {
                 </div>
                 <button className="btn btn-secondary" disabled={sending} onClick={testWebhook}>
                     {sending ? "Sending..." : "Test Webhook"}
+                </button>
+            </div>
+
+            <div className="card">
+                <div className="card-header">
+                    <div className="card-icon">🧭</div>
+                    <div>
+                        <h3>Path Testing</h3>
+                        <p>Test a movement path in Roblox</p>
+                    </div>
+                </div>
+
+                <div className="duration-input" style={{ marginBottom: "10px" }}>
+                    <label className="form-label">Path:</label>
+                    <select
+                        className="form-input"
+                        value={path}
+                        onChange={(e) => setPath(e.target.value)}
+                    >
+                        <option value="fishing">Fishing Walk</option>
+                        <option value="sell">Sell Fish Walk</option>
+                        <option value="questboard">Quest Board Walk</option>
+                        <option value="egg">Egg Route</option>
+                        <option value="obby">Obby Path</option>
+                        <option value="eden">Eden Path</option>
+                    </select>
+                </div>
+
+                <ToggleSwitch
+                    label="VIP Pathing"
+                    description="On = VIP, Off = NON-VIP (1.22x walk speed)"
+                    checked={vip}
+                    onChange={(val) => setVip(val)}
+                />
+
+                <button className="btn btn-secondary" disabled={testing} onClick={testPath}>
+                    {testing ? "Testing..." : "Test Path"}
                 </button>
             </div>
 

@@ -1851,7 +1851,7 @@ class ActionsMixin:
                 pass
         return self._sleep_with_cancel(0.15, allow_fishing=allow_fishing)
 
-    def _quest_board_walk(self, allow_fishing=False):
+    def _quest_board_walk(self, allow_fishing=False, speed_multiplier_override=None):
         from .fishing import (
             NON_VIP_WALK_SPEED_MULTIPLIER,
             _autoit_key_down,
@@ -1862,13 +1862,16 @@ class ActionsMixin:
         def _sleep(seconds):
             return self._sleep_with_cancel(seconds, allow_fishing=allow_fishing)
 
-        non_vip = bool(self.config.get("non_vip_movement_path", False))
-        walk_mult = NON_VIP_WALK_SPEED_MULTIPLIER if non_vip else 1.0
-        try:
-            playback_mult = float(self.config.get("fishing_playback_multiplier", 1.0))
-        except Exception:
-            playback_mult = 1.0
-        mult = walk_mult * playback_mult
+        if speed_multiplier_override is not None:
+            mult = float(speed_multiplier_override)
+        else:
+            non_vip = bool(self.config.get("non_vip_movement_path", False))
+            walk_mult = NON_VIP_WALK_SPEED_MULTIPLIER if non_vip else 1.0
+            try:
+                playback_mult = float(self.config.get("fishing_playback_multiplier", 1.0))
+            except Exception:
+                playback_mult = 1.0
+            mult = walk_mult * playback_mult
 
         _autoit_key_down("s")
         if not _sleep(4.0 * mult):
