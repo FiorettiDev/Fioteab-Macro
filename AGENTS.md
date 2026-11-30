@@ -11,5 +11,10 @@
 - After any frontend (`.tsx` / `.css`) change, rebuild the UI: `cd frontend; npm install; npm run build`, then copy `frontend/dist/*` into `lib/dist`.
 - `lib/dist` and `frontend/dist` are gitignored. If they are missing, the app falls back to a remote Coteab page — rebuild instead of assuming the rebrand is lost.
 
+## Temporary testing features
+- Whenever a temporary testing feature is added, add a note about it to `TEMP.md`.
+- When asked to build an exe, if `TEMP.md` contains any testing features, halt the build and tell the user testing features still exist, then ask whether to remove them or make them permanent. Do not build until the user decides.
+- When a testing feature is made permanent or removed, remove its entry from `TEMP.md`.
+
 ## Git
 - Do not push unless explicitly asked.

@@ -16,6 +16,7 @@ build/
 dist/
 *.spec.bak
 CHANGESLOG.MD
+TEMP.md
 
 # Logs / temp
 *.log
