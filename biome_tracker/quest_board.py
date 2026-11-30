@@ -79,6 +79,14 @@ def match_quest_scored(ocr_text: str, questboard: dict[str, Any], threshold: flo
         a, b = set(norm.split()), set(cand.split())
         overlap = (len(a & b) / float(len(a | b))) if (a and b) else 0.0
         score = max(ratio, overlap)
+        nt, ct = norm.split(), cand.split()
+        if nt and ct:
+            short, long = (nt, ct) if len(nt) <= len(ct) else (ct, nt)
+            token_score = sum(
+                max((difflib.SequenceMatcher(None, s, l).ratio() for l in long), default=0.0)
+                for s in short
+            ) / len(short)
+            score = max(score, token_score)
         if score > best_score:
             best_score, best_key = score, key
     if best_key is not None and best_score >= threshold:

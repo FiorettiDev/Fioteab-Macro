@@ -57,7 +57,7 @@ class ActionsMixin:
         except Exception:
             autoit.send(text)
 
-    def _recognize_ocr_images(self, images, use_cls=True):
+    def _recognize_ocr_images(self, images, use_cls=True, order_by_x=False):
         global rapidocr_engine
         with rapidocr_lock:
             try:
@@ -71,7 +71,9 @@ class ActionsMixin:
             texts = []
             for image in images:
                 try:
-                    result, _ = rapidocr_engine(image.convert("RGB"), use_cls=use_cls)
+                    result, _ = rapidocr_engine(image.convert("RGB"), use_cls=use_cls, return_word_box=order_by_x)
+                    if order_by_x and result:
+                        result = sorted(result, key=lambda it: (it[0][0][0] if it and it[0] else 0))
                     raw = " ".join(str(item[1]).strip() for item in (result or []) if len(item) > 1)
                     texts.append("".join(c if ord(c) < 128 else "" for c in raw).strip())
                 except Exception as e:
@@ -196,7 +198,7 @@ class ActionsMixin:
                 variant.resize((variant.width * 4, variant.height * 4), Image.Resampling.LANCZOS)
                 for variant in variants
             ]
-            texts = [t for t in self._recognize_ocr_images(images, use_cls=False) if t]
+            texts = [t for t in self._recognize_ocr_images(images, use_cls=False, order_by_x=True) if t]
             if not texts:
                 self.append_log("[QuestBoardOCR] No text detected.")
                 return ""
