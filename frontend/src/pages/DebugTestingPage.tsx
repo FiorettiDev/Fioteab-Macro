@@ -95,7 +95,6 @@ export default function DebugTestingPage() {
                         <option value="fishing">Fishing Walk</option>
                         <option value="sell">Sell Fish Walk</option>
                         <option value="questboard">Quest Board Walk</option>
-                        <option value="testingfish">Testing Fish Path</option>
                         <option value="egg">Egg Route</option>
                         <option value="obby">Obby Path</option>
                         <option value="eden">Eden Path</option>

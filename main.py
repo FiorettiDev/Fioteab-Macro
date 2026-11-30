@@ -452,29 +452,6 @@ class Api:
                     speed_multiplier_override=mult,
                     sleep_fn=lambda s: time.sleep(max(0.0, float(s))),
                 )
-            elif key == "testingfish":
-                events = [
-                    {"t": 0.69, "type": "key_down", "key": "d"},
-                    {"t": 0.69, "type": "key_down", "key": "w"},
-                    {"t": 3.00, "type": "key_up", "key": "w"},
-                    {"t": 8.00, "type": "key_up", "key": "d"},
-                    {"t": 8.11, "type": "key_down", "key": "s"},
-                    {"t": 8.75, "type": "key_down", "key": "d"},
-                    {"t": 9.07, "type": "key_up", "key": "d"},
-                    {"t": 9.16, "type": "key_up", "key": "s"},
-                    {"t": 9.27, "type": "key_down", "key": "w"},
-                    {"t": 9.40, "type": "key_up", "key": "w"},
-                    {"t": 9.55, "type": "key_down", "key": "space"},
-                    {"t": 9.62, "type": "key_down", "key": "d"},
-                    {"t": 13.62, "type": "key_up", "key": "d"},
-                    {"t": 13.62, "type": "key_up", "key": "space"},
-                ]
-                ok = _replay_egg_path(
-                    events=events,
-                    should_continue=_always,
-                    can_run=_always,
-                    speed_multiplier=mult,
-                )
             elif key in ("egg", "obby", "eden"):
                 filename = {"egg": "egg_route1.json", "obby": "obby.json", "eden": "eden.json"}[key]
                 events = _load_egg_route_events(Path(os.path.join(os.getcwd(), "paths", filename)))
