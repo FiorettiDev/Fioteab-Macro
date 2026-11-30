@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 export default function DebugTestingPage() {
     const { error } = useConfig();
     const [logs, setLogs] = useState<string[]>([]);
-    const [sending, setSending] = useState(false);
     const [path, setPath] = useState("fishing");
     const [vip, setVip] = useState(false);
     const [testing, setTesting] = useState(false);
@@ -32,17 +31,6 @@ export default function DebugTestingPage() {
     }, []);
 
     if (error) return <div style={{ padding: "20px", color: "red" }}>Error: {error}</div>;
-
-    const testWebhook = async () => {
-        setSending(true);
-        try {
-            await window.pywebview?.api?.test_quest_board_webhook?.();
-        } catch (e) {
-            console.error(e);
-        } finally {
-            setSending(false);
-        }
-    };
 
     const testPath = async () => {
         setTesting(true);
@@ -76,19 +64,6 @@ export default function DebugTestingPage() {
             <div className="page-header">
                 <h2>Debug Testing</h2>
                 <p>Temporary testing features and debug log</p>
-            </div>
-
-            <div className="card">
-                <div className="card-header">
-                    <div className="card-icon">🐛</div>
-                    <div>
-                        <h3>Testing Tools</h3>
-                        <p>Run temporary tests</p>
-                    </div>
-                </div>
-                <button className="btn btn-secondary" disabled={sending} onClick={testWebhook}>
-                    {sending ? "Sending..." : "Test Webhook"}
-                </button>
             </div>
 
             <div className="card">
