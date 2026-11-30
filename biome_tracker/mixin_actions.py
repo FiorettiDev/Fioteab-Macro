@@ -1906,8 +1906,11 @@ class ActionsMixin:
             _autoit_key_up("d")
             _autoit_key_up("s")
             return False
-        _autoit_key_up("s")
         _autoit_key_up("d")
+        if not _sleep(0.5):
+            _autoit_key_up("s")
+            return False
+        _autoit_key_up("s")
         _autoit_key_down("right")
         if not _sleep(1.0):
             _autoit_key_up("right")
