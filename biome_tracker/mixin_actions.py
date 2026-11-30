@@ -1856,7 +1856,6 @@ class ActionsMixin:
             NON_VIP_WALK_SPEED_MULTIPLIER,
             _autoit_key_down,
             _autoit_key_up,
-            _autoit_key_tap,
         )
 
         def _sleep(seconds):
@@ -1888,7 +1887,11 @@ class ActionsMixin:
         _autoit_key_up("w")
         if not _sleep(0.25):
             return False
-        _autoit_key_tap("space")
+        _autoit_key_down("space")
+        if not _sleep(0.1):
+            _autoit_key_up("space")
+            return False
+        _autoit_key_up("space")
         if not _sleep(0.1):
             return False
         _autoit_key_down("s")
