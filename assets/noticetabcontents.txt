@@ -1,3 +1,7 @@
+# v2.2.2-hotfix2
+- Fixed the build not including the needed RapidOCR documents, which made OCR return an error and never read.
+- Added a new debug test for the OCR fallback used for item use.
+
 # v2.2.2-hotfix1
 - Fixed the Quest Board path and the Fishing path; both now reliably walk to their destinations.
 - Fixed Auto Quest Board OCR text being switched around, which caused false accepts and denies, and reduced misreads.
