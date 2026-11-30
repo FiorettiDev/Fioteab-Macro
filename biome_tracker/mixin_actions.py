@@ -1882,7 +1882,7 @@ class ActionsMixin:
             return False
         _autoit_key_up("s")
         _autoit_key_down("w")
-        if not _sleep(0.1):
+        if not _sleep(0.5):
             _autoit_key_up("w")
             return False
         _autoit_key_up("w")
