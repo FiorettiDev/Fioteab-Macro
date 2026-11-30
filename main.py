@@ -446,7 +446,7 @@ class Api:
                     {"t": 9.40, "type": "key_up", "key": "w"},
                     {"t": 9.55, "type": "key_down", "key": "space"},
                     {"t": 9.62, "type": "key_down", "key": "d"},
-                    {"t": 11.62, "type": "key_up", "key": "d"},
+                    {"t": 13.62, "type": "key_up", "key": "d"},
                 ]
                 ok = _replay_egg_path(
                     events=events,
