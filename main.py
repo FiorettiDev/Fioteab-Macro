@@ -400,6 +400,7 @@ class Api:
             from biome_tracker.fishing import (
                 _run_walk_to_fish_path,
                 _run_walk_to_sell_fish_path,
+                _run_respawn_sequence,
             )
             from biome_tracker.egg_collect import _load_egg_route_events, _replay_egg_path
             from pathlib import Path
@@ -410,6 +411,25 @@ class Api:
 
             def _always():
                 return True
+
+            try:
+                _run_respawn_sequence(
+                    sleep_interruptible=_sleep,
+                    should_continue=_always,
+                    can_run=_always,
+                    action_delay_seconds=0.0,
+                    activate_roblox_cb=t.activate_roblox_window,
+                )
+                collections = t.config.get("collections_button", [0, 0])
+                if collections and int(collections[0]) > 0:
+                    t.Global_MouseClick(int(collections[0]), int(collections[1]))
+                    time.sleep(0.6)
+                exit_btn = t.config.get("exit_collections_button", [0, 0])
+                if exit_btn and int(exit_btn[0]) > 0:
+                    t.Global_MouseClick(int(exit_btn[0]), int(exit_btn[1]))
+                    time.sleep(0.3)
+            except Exception:
+                pass
 
             key = str(path_key or "").lower()
             if key == "fishing":
@@ -447,6 +467,7 @@ class Api:
                     {"t": 9.55, "type": "key_down", "key": "space"},
                     {"t": 9.62, "type": "key_down", "key": "d"},
                     {"t": 13.62, "type": "key_up", "key": "d"},
+                    {"t": 13.62, "type": "key_up", "key": "space"},
                 ]
                 ok = _replay_egg_path(
                     events=events,

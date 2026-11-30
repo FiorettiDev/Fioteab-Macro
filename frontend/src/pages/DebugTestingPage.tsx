@@ -9,6 +9,7 @@ export default function DebugTestingPage() {
     const [path, setPath] = useState("fishing");
     const [vip, setVip] = useState(false);
     const [testing, setTesting] = useState(false);
+    const [repeat, setRepeat] = useState(1);
 
     useEffect(() => {
         let cancelled = false;
@@ -44,7 +45,10 @@ export default function DebugTestingPage() {
     const testPath = async () => {
         setTesting(true);
         try {
-            await window.pywebview?.api?.test_path?.(path, !vip);
+            const n = Math.max(1, repeat || 1);
+            for (let i = 0; i < n; i++) {
+                await window.pywebview?.api?.test_path?.(path, !vip);
+            }
         } catch (e) {
             console.error(e);
         } finally {
@@ -104,6 +108,17 @@ export default function DebugTestingPage() {
                     checked={vip}
                     onChange={(val) => setVip(val)}
                 />
+
+                <div className="duration-input" style={{ marginBottom: "10px" }}>
+                    <label className="form-label">Repeats:</label>
+                    <input
+                        className="form-input"
+                        type="number"
+                        min={1}
+                        value={repeat}
+                        onChange={(e) => setRepeat(parseInt(e.target.value, 10) || 1)}
+                    />
+                </div>
 
                 <button className="btn btn-secondary" disabled={testing} onClick={testPath}>
                     {testing ? "Testing..." : "Test Path"}
