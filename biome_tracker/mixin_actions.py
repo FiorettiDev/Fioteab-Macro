@@ -1902,12 +1902,12 @@ class ActionsMixin:
             _autoit_key_up("s")
             return False
         _autoit_key_down("d")
-        if not _sleep(1.0 * mult):
+        if not _sleep(1.2 * mult):
             _autoit_key_up("d")
             _autoit_key_up("s")
             return False
         _autoit_key_up("d")
-        if not _sleep(0.7):
+        if not _sleep(0.5):
             _autoit_key_up("s")
             return False
         _autoit_key_up("s")
