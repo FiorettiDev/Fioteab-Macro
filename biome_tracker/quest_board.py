@@ -64,6 +64,7 @@ def match_quest_scored(ocr_text: str, questboard: dict[str, Any], threshold: flo
     norm = normalize_label(ocr_text)
     if not norm:
         return None, 0.0
+    norm_sorted = " ".join(sorted(norm.split()))
     best_key = None
     best_score = 0.0
     for key, info in questboard.items():
@@ -71,7 +72,8 @@ def match_quest_scored(ocr_text: str, questboard: dict[str, Any], threshold: flo
         cand = normalize_label(title)
         if not cand:
             continue
-        if cand == norm or norm in cand or cand in norm:
+        cand_sorted = " ".join(sorted(cand.split()))
+        if cand == norm or norm in cand or cand in norm or cand_sorted == norm_sorted:
             return key, 1.0
         ratio = difflib.SequenceMatcher(None, norm, cand).ratio()
         a, b = set(norm.split()), set(cand.split())

@@ -163,6 +163,50 @@ class ActionsMixin:
             self.error_logging(e, "Error extracting text with RapidOCR")
             return ""
 
+    def extract_quest_board_text(self, region):
+        try:
+            x, y, w, h = region
+            image = pyautogui.screenshot(region=(x, y, w, h)).convert("RGB")
+
+            gray = ImageOps.autocontrast(image.convert("L"))
+            pixels = np.asarray(gray)
+            hist = np.bincount(pixels.ravel(), minlength=256)
+            total = pixels.size
+            sumall = int(np.dot(np.arange(256), hist))
+            sumback = 0
+            weightback = 0
+            best = 0
+            bestvar = -1
+            for level, count in enumerate(hist):
+                weightback += int(count)
+                if not weightback or weightback == total:
+                    continue
+                weightfore = total - weightback
+                sumback += level * int(count)
+                meanback = sumback / weightback
+                meanfore = (sumall - sumback) / weightfore
+                variance = weightback * weightfore * (meanback - meanfore) ** 2
+                if variance > bestvar:
+                    bestvar = variance
+                    best = level
+            binary = gray.point(lambda value: 255 if value > best else 0)
+
+            variants = [image, gray, binary, ImageOps.invert(binary)]
+            images = [
+                variant.resize((variant.width * 4, variant.height * 4), Image.Resampling.LANCZOS)
+                for variant in variants
+            ]
+            texts = [t for t in self._recognize_ocr_images(images) if t]
+            if not texts:
+                self.append_log("[QuestBoardOCR] No text detected.")
+                return ""
+            best_text = max(texts, key=len)
+            self.append_log(f"[QuestBoardOCR] Extracted text: '{best_text}'")
+            return best_text
+        except Exception as e:
+            self.error_logging(e, "Error extracting quest board text with RapidOCR")
+            return ""
+
     def _normalize_ocr_label(self, text):
         text = str(text).lower().replace("'", "").replace(chr(8226), "")
         return re.sub(r"[^a-z0-9]+", " ", text).strip()
@@ -1985,7 +2029,7 @@ class ActionsMixin:
             if not _sleep(0.3):
                 return
             try:
-                ocr_text = self.extract_text_with_rapidocr(self.config.get("quest_ocr_pos", [0, 0, 0, 0]))
+                ocr_text = self.extract_quest_board_text(self.config.get("quest_ocr_pos", [0, 0, 0, 0]))
             except Exception:
                 ocr_text = ""
             raw_text = str(ocr_text or "").strip()

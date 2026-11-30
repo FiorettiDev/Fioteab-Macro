@@ -480,7 +480,7 @@ class Api:
                 return {"success": False, "error": "Could not load questboard data"}
             region = t.config.get("quest_ocr_pos", [0, 0, 0, 0])
             try:
-                raw = t.extract_text_with_rapidocr(region)
+                raw = t.extract_quest_board_text(region)
             except Exception as e:
                 return {"success": False, "error": f"OCR failed: {e}"}
             raw = str(raw or "").strip()
