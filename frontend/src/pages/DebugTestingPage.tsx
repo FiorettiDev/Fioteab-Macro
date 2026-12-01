@@ -16,7 +16,8 @@ export default function DebugTestingPage() {
     const [failsafeLoading, setFailsafeLoading] = useState(false);
     const [moduleVip, setModuleVip] = useState(false);
     const [mmEnable, setMmEnable] = useState(false);
-    const [mmSkip, setMmSkip] = useState("");
+    const [mmSkip, setMmSkip] = useState<string[]>([]);
+    const [rewards, setRewards] = useState<string[]>([]);
     const [moduleResult, setModuleResult] = useState<any>(null);
     const [moduleLoading, setModuleLoading] = useState(false);
 
@@ -41,9 +42,17 @@ export default function DebugTestingPage() {
     useEffect(() => {
         if (config) {
             setMmEnable(config.enable_memory_match || false);
-            setMmSkip(Array.isArray(config.memory_skip) ? config.memory_skip.join(", ") : "");
+            setMmSkip(Array.isArray(config.memory_skip) ? config.memory_skip : []);
         }
     }, [config]);
+
+    useEffect(() => {
+        let cancelled = false;
+        window.pywebview?.api?.get_memory_rewards?.().then((data: any) => {
+            if (!cancelled && Array.isArray(data)) setRewards(data);
+        }).catch(() => {});
+        return () => { cancelled = true; };
+    }, []);
 
     if (error) return <div style={{ padding: "20px", color: "red" }}>Error: {error}</div>;
 
@@ -87,13 +96,16 @@ export default function DebugTestingPage() {
         }
     };
 
+    const toggleMmSkip = (name: string) => {
+        setMmSkip(mmSkip.includes(name) ? mmSkip.filter((n) => n !== name) : [...mmSkip, name]);
+    };
+
     const testMemoryMatch = async () => {
         setModuleLoading(true);
         try {
-            const skip = mmSkip.split(",").map((s) => s.trim()).filter(Boolean);
             const res = await window.pywebview?.api?.test_module?.("memory_match", {
                 enable_memory_match: mmEnable,
-                memory_skip: skip,
+                memory_skip: mmSkip,
             }, moduleVip);
             setModuleResult(res || null);
         } catch (e) {
@@ -242,13 +254,24 @@ export default function DebugTestingPage() {
                         checked={mmEnable}
                         onChange={(val) => setMmEnable(val)}
                     />
-                    <div className="duration-input" style={{ marginBottom: "10px" }}>
-                        <label className="form-label">Skip rewards (comma-separated):</label>
-                        <input
-                            className="form-input"
-                            value={mmSkip}
-                            onChange={(e) => setMmSkip(e.target.value)}
-                        />
+                    <div style={{ marginBottom: "10px" }}>
+                        <label className="form-label">Skip rewards:</label>
+                        <div className="item-table">
+                            {rewards.map((name) => (
+                                <div key={name} className={`item-table-row ${mmSkip.includes(name) ? "item-row-active" : ""}`}>
+                                    <label className="item-col-name item-checkbox-label">
+                                        <input
+                                            type="checkbox"
+                                            checked={mmSkip.includes(name)}
+                                            onChange={() => toggleMmSkip(name)}
+                                            className="item-checkbox"
+                                            style={{ accentColor: "#7c5bf5" }}
+                                        />
+                                        <span>{name.replace(".png", "")}</span>
+                                    </label>
+                                </div>
+                            ))}
+                        </div>
                     </div>
                     <button className="btn btn-secondary" disabled={moduleLoading} onClick={testMemoryMatch}>
                         {moduleLoading ? "Testing..." : "Test Auto Memory Match"}
