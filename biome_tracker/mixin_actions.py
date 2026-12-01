@@ -2820,7 +2820,7 @@ class ActionsMixin:
                 if not self.is_fishing_mode_enabled():
                     self._action_scheduler.enqueue_action(self.perform_periodic_aura_screenshot_sync, name="periodical:aura", priority=2)
                     self._action_scheduler.enqueue_action(self.perform_periodic_inventory_screenshot_sync, name="periodical:inventory", priority=3)
-                self.perform_quest_claim_sequence_sync(fishing_safe=self.is_fishing_mode_enabled())
+                self._action_scheduler.enqueue_action(self._scheduled_daily_quest, name="daily_quest", priority=4)
                 lastclaim = datetime.now()
             except Exception as error:
                 self.error_logging(error, "Error in quest_claim_loop")
@@ -2828,6 +2828,15 @@ class ActionsMixin:
                     return
             if stopevent.wait(1):
                 return
+
+    def _scheduled_daily_quest(self):
+        self._quest_claim_running = True
+        try:
+            self.perform_quest_claim_sequence_sync(fishing_safe=self.is_fishing_mode_enabled())
+        except Exception as e:
+            self.error_logging(e, "Error in _scheduled_daily_quest")
+        finally:
+            self._quest_claim_running = False
 
     def _run_daily_quest_from_fishing(self):
         try:
