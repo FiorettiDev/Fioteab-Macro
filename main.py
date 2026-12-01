@@ -1395,6 +1395,9 @@ class Api:
         cfg = getattr(t, "config", {})
         if self._is_fishing_mode_enabled():
             if cfg.get("fishing_auto_merchant", False) or cfg.get("merchant_teleporter", False):
+                selected = cfg.get("standalone_merchant_log_merchants", []) or []
+                if name not in selected:
+                    return
                 with self._merchant_event_lock:
                     events = self._fishing_runtime_state.setdefault("merchant_event_queue", [])
                     if not isinstance(events, list):

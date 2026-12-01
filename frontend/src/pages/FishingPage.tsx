@@ -256,6 +256,40 @@ export default function FishingPage() {
                     onChange={(val) => updateConfig("fishing_memory_match", val)}
                 />
 
+                {fishingMerchantEnabled && (
+                    <div style={{ marginTop: "10px" }}>
+                        <label style={{ marginBottom: "8px", display: "block", fontFamily: '"Sarpanch", sans-serif', textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.05em", color: "var(--text-secondary)" }}>
+                            Teleport to these merchants:
+                        </label>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                            {["Mari", "Jester", "Rin"].map((m) => {
+                                const selected = (config.standalone_merchant_log_merchants || []).includes(m);
+                                const colors: Record<string, string> = { Mari: "#FFFFFF", Jester: "#8e59e9", Rin: "#ea7d3d" };
+                                const color = colors[m] || "#ffffff";
+                                const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
+                                return (
+                                    <button
+                                        key={m}
+                                        onClick={() => {
+                                            const cur = config.standalone_merchant_log_merchants || [];
+                                            updateConfig("standalone_merchant_log_merchants",
+                                                selected ? cur.filter((x: string) => x !== m) : [...cur, m]);
+                                        }}
+                                        className="btn btn-secondary"
+                                        style={{
+                                            border: `1px solid ${selected ? color : `rgba(${r},${g},${b},0.15)`}`,
+                                            background: selected ? `rgba(${r},${g},${b},0.15)` : "rgba(0,0,0,0.3)",
+                                            color: selected ? color : `rgba(${r},${g},${b},0.5)`,
+                                        }}
+                                    >
+                                        {m}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </div>
+                )}
+
                 <ToggleSwitch
                     label="Use BR/SC/BS while fishing"
                     description="Run Biome Randomizer, Strange Controller and Biome Selector during fishing downtimes."
