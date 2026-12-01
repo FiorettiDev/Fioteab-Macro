@@ -164,7 +164,12 @@ class MemoryMatchMixin:
         if not hwnds:
             return (0, 0, 0, 0)
         try:
-            l, t, r, b = win32gui.GetWindowRect(hwnds[0])
+            l, t, r, b = win32gui.GetClientRect(hwnds[0])
+            sx, sy = win32gui.ClientToScreen(hwnds[0], (0, 0))
+            l += sx
+            t += sy
+            r += sx
+            b += sy
         except Exception:
             return (0, 0, 0, 0)
         fx0, fy0, fx1, fy1 = box

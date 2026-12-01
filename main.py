@@ -527,7 +527,7 @@ class Api:
         except Exception:
             return []
 
-    def test_module(self, module_key, overrides=None, non_vip=False):
+    def test_module(self, module_key, overrides=None, vip=False):
         t = self._tracker
         if not t:
             return {"success": False, "error": "Tracker not ready"}
@@ -538,7 +538,7 @@ class Api:
         try:
             t._mm_test_running = True
             t.config = {**orig, **overrides}
-            t.config["non_vip_movement_path"] = bool(non_vip)
+            t.config["non_vip_movement_path"] = not bool(vip)
             try:
                 t.activate_roblox_window()
             except Exception:
