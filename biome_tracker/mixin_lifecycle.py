@@ -181,6 +181,7 @@ class LifecycleMixin:
         self._questboard_cache_at = 0.0
         self._memory_match_running = False
         self.last_memory_match_time = datetime.min
+        self.last_daily_quest_time = datetime.min
         self._mm_looks = {}
         self._quest_board_webhook_sent = {}
         screenshot_dir = os.path.join(os.getcwd(), "images")

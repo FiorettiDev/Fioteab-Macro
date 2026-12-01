@@ -2803,6 +2803,10 @@ class ActionsMixin:
                     if stopevent.wait(2):
                         return
                     continue
+                if self.is_fishing_mode_enabled():
+                    if stopevent.wait(2):
+                        return
+                    continue
                 try:
                     interval = float(self.auto_claim_interval_var.get())
                 except Exception:
@@ -2824,6 +2828,32 @@ class ActionsMixin:
                     return
             if stopevent.wait(1):
                 return
+
+    def _run_daily_quest_from_fishing(self):
+        try:
+            if not (getattr(self, "auto_claim_quests_var", None) and self.auto_claim_quests_var.get()):
+                return False
+            if getattr(self, "_quest_claim_running", False):
+                return False
+            try:
+                interval = float(self.auto_claim_interval_var.get())
+            except Exception:
+                interval = 30.0
+            if (datetime.now() - getattr(self, "last_daily_quest_time", datetime.min)) < timedelta(minutes=interval):
+                return False
+            self._quest_claim_running = True
+            try:
+                self.activate_roblox_window()
+                self.perform_quest_claim_sequence_sync(fishing_safe=True)
+                self.last_daily_quest_time = datetime.now()
+                return True
+            finally:
+                self._quest_claim_running = False
+        except Exception as e:
+            self._quest_claim_running = False
+            self.error_logging(e, "Error in _run_daily_quest_from_fishing")
+            return False
+
     def perform_eden_path_sync(self):
         if not self.detection_running:
             print("[Eden Pathing] Aborted: detection not running")
