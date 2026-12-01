@@ -258,5 +258,89 @@
                 "chance" : 1
             }
         ]
+    },
+    "River Angler" : {
+        "quest_title" : "River Angler",
+        "difficulty" : 1,
+        "objective" : "Catch 5 Common Fish",
+        "objective_amount" : 1,
+        "fishing_only" : true,
+        "reward" : [
+            {
+                "name" : "Lucky Potion",
+                "type" : "item",
+                "amount" : 10,
+                "chance" : 1
+            },
+            {
+                "name" : "Speed Potion",
+                "type" : "item",
+                "amount" : 10,
+                "chance" : 1
+            }
+        ]
+    },
+    "Minnow Rookie" : {
+        "quest_title" : "Minnow Rookie",
+        "difficulty" : 2,
+        "objective" : "Catch 5 Trash",
+        "objective_amount" : 1,
+        "fishing_only" : true,
+        "reward" : [
+            {
+                "name" : "Lucky Potion",
+                "type" : "item",
+                "amount" : 5,
+                "chance" : 1
+            },
+            {
+                "name" : "Speed Potion",
+                "type" : "item",
+                "amount" : 5,
+                "chance" : 1
+            }
+        ]
+    },
+    "Deep-Sea Hunter" : {
+        "quest_title" : "Deep-Sea Hunter",
+        "difficulty" : 3,
+        "objective" : "Catch 5 Uncommon Fish",
+        "objective_amount" : 1,
+        "fishing_only" : true,
+        "reward" : [
+            {
+                "name" : "Lucky Potion",
+                "type" : "item",
+                "amount" : 25,
+                "chance" : 1
+            },
+            {
+                "name" : "Speed Potion",
+                "type" : "item",
+                "amount" : 25,
+                "chance" : 1
+            }
+        ]
+    },
+    "Legendary Fisher" : {
+        "quest_title" : "Legendary Fisher",
+        "difficulty" : 4,
+        "objective" : "Catch 5 Rare Fish",
+        "objective_amount" : 1,
+        "fishing_only" : true,
+        "reward" : [
+            {
+                "name" : "Lucky Potion",
+                "type" : "item",
+                "amount" : 50,
+                "chance" : 1
+            },
+            {
+                "name" : "Speed Potion",
+                "type" : "item",
+                "amount" : 50,
+                "chance" : 1
+            }
+        ]
     }
 }
