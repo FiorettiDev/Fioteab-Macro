@@ -532,8 +532,11 @@ class Api:
         if not t:
             return {"success": False, "error": "Tracker not ready"}
         overrides = overrides or {}
+        if getattr(t, "_mm_test_running", False):
+            return {"success": False, "error": "a module test is already running"}
         orig = t.config
         try:
+            t._mm_test_running = True
             t.config = {**orig, **overrides}
             t.config["non_vip_movement_path"] = bool(non_vip)
             try:
@@ -554,6 +557,7 @@ class Api:
 
             if module_key == "memory_match":
                 from biome_tracker.fishing import _run_respawn_sequence
+                t.append_log("[ModuleTest] respawn")
                 _run_respawn_sequence(
                     sleep_interruptible=lambda s: time.sleep(max(0.0, float(s))),
                     should_continue=lambda: True,
@@ -561,10 +565,14 @@ class Api:
                     action_delay_seconds=0.0,
                     activate_roblox_cb=t.activate_roblox_window,
                 )
+                time.sleep(1.0)
+                t.append_log("[ModuleTest] align camera")
                 try:
                     t.align_camera()
                 except Exception:
                     pass
+                time.sleep(0.5)
+                t.append_log("[ModuleTest] walk to stand")
                 ok = t._mm_walk_to_stand(
                     allow_fishing=True,
                     sleep_fn=lambda s: time.sleep(max(0.0, float(s))),
@@ -573,6 +581,8 @@ class Api:
                 )
                 if not ok:
                     return {"success": False, "error": "walk to stand failed"}
+                time.sleep(1.0)
+                t.append_log("[ModuleTest] play")
                 got = t.mm_play(
                     lambda: False,
                     lambda m: t.append_log(f"[MemoryMatch] {m}"),
@@ -583,6 +593,7 @@ class Api:
         except Exception as e:
             return {"success": False, "error": str(e)}
         finally:
+            t._mm_test_running = False
             t.config = orig
 
     def open_appdata(self):
