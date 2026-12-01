@@ -559,7 +559,7 @@ class Api:
                 from biome_tracker.fishing import _run_respawn_sequence
                 t.append_log("[ModuleTest] respawn")
                 _run_respawn_sequence(
-                    sleep_interruptible=lambda s: time.sleep(max(0.0, float(s))),
+                    sleep_interruptible=lambda s: (time.sleep(max(0.0, float(s))) or True),
                     should_continue=lambda: True,
                     can_run=lambda: True,
                     action_delay_seconds=0.0,
