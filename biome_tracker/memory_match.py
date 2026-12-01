@@ -627,11 +627,11 @@ class MemoryMatchMixin:
             playback = 1.0
         mult = walk_mult * playback
 
-        def _sleep(seconds):
+        def _sleep(seconds, poll=0.01):
             if sleep_fn is not None:
                 sleep_fn(seconds)
                 return True
-            return self._sleep_with_cancel(seconds, allow_fishing=allow_fishing)
+            return self._sleep_with_cancel(seconds, poll, allow_fishing=allow_fishing)
 
         sc = should_continue or (lambda: self.detection_running and not self._detection_stop_event.is_set())
         cr = can_run or (lambda: True)
