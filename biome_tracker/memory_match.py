@@ -201,8 +201,8 @@ class MemoryMatchMixin:
 
     def _mm_text(self, region):
         try:
-            x, y, w, h = region
-            image = pyautogui.screenshot(region=(int(x), int(y), max(1, int(w)), max(1, int(h)))).convert("RGB")
+            l, t, r, b = region
+            image = pyautogui.screenshot(region=(int(l), int(t), max(1, int(r - l)), max(1, int(b - t)))).convert("RGB")
             image = image.resize((image.width * 3, image.height * 3), Image.Resampling.BICUBIC)
             texts = self._recognize_ocr_images([image], use_cls=False)
             return str(texts[0] if texts else "")
