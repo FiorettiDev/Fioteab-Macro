@@ -248,6 +248,8 @@ class ConfigMixin:
             "memory_at": self.config.get("memory_at", 0),
             "enable_standalone_merchant": self.config.get("enable_standalone_merchant", False),
             "log_based_merchant": self.config.get("log_based_merchant", False),
+            "fishing_quest_board": self.config.get("fishing_quest_board", False),
+            "fishing_memory_match": self.config.get("fishing_memory_match", False),
             "standalone_merchant_mode": self.config.get("standalone_merchant_mode", "duration"),
             "standalone_merchant_log_merchants": self.config.get("standalone_merchant_log_merchants", []),
         })
@@ -540,6 +542,8 @@ class ConfigMixin:
                 "memory_at": 0,
                 "enable_standalone_merchant": False,
                 "log_based_merchant": False,
+                "fishing_quest_board": False,
+                "fishing_memory_match": False,
                 "standalone_merchant_mode": "duration",
                 "standalone_merchant_log_merchants": ["Mari", "Jester", "Rin"]
             }

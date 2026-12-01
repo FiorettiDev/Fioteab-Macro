@@ -74,6 +74,8 @@ export default function FishingPage() {
     const fishSellingEnabled = config.fishing_enable_selling || false;
     const equipAuraBeforeMovement = config.fishing_equip_aura_before_movement || false;
     const fishingMerchantEnabled = config.fishing_auto_merchant || false;
+    const fishingQuestBoardEnabled = config.fishing_quest_board || false;
+    const fishingMemoryMatchEnabled = config.fishing_memory_match || false;
     const fishingBrScEnabled = config.fishing_use_br_sc_every_x_fish || false;
     const buggedUiFailsafe = config.fishing_bugged_ui_rejoin_failsafe !== false;
 
@@ -242,6 +244,20 @@ export default function FishingPage() {
                 />
 
                 <ToggleSwitch
+                    label="Auto Quest Board while fishing"
+                    description="Runs the auto quest board routine while fishing is enabled."
+                    checked={fishingQuestBoardEnabled}
+                    onChange={(val) => updateConfig("fishing_quest_board", val)}
+                />
+
+                <ToggleSwitch
+                    label="Auto Memory Match while fishing"
+                    description="Runs the auto memory match routine while fishing is enabled."
+                    checked={fishingMemoryMatchEnabled}
+                    onChange={(val) => updateConfig("fishing_memory_match", val)}
+                />
+
+                <ToggleSwitch
                     label="Use BR/SC every x fishes"
                     description="After x fish catches, run BR then SC with the usual OCR failsafe. If multiple flows trigger together, order is: sell -> merchant -> BR/SC."
                     checked={fishingBrScEnabled}
@@ -263,7 +279,7 @@ export default function FishingPage() {
 
                 {fishingMode && (
                     <div className="info-banner" style={{ marginTop: "10px" }}>
-                        Fishing mode is active. Movements, potion crafting, periodic screenshots, aura screenshots, daily quest claiming, and other non-essential mouse actions are paused. Fishing auto-merchant can still run if enabled above.
+                        Fishing mode is active. Movements, potion crafting, periodic screenshots, aura screenshots, daily quest claiming, and other non-essential mouse actions are paused. Fishing auto merchant, auto quest board and auto memory match can still run if enabled above.
                     </div>
                 )}
             </div>
