@@ -2047,6 +2047,8 @@ class ActionsMixin:
                 quest_key = accept_key
                 quest_title = quest_key or "Unknown"
                 enabled = bool(enabled_map.get(quest_key, False)) if quest_key else False
+                if enabled and (questboard.get(quest_key, {}) or {}).get("fishing_only") and not self.is_fishing_mode_enabled():
+                    enabled = False
             if quest_key and quest_key in accepted:
                 self._quest_board_click(*self.config.get("quest_exit_button", [0, 0]), allow_fishing=allow_fishing)
                 return
