@@ -20,8 +20,8 @@ os.environ["COTEAB_MACRO_VERSION"] = current_version
 DEBUG_TESTING_ENABLED = False
 UPDATE_LATEST_RELEASE_API_URL = "https://api.github.com/repos/FiorettiDev/Fioteab-Macro/releases/latest"
 os.environ["COTEAB_UPDATE_API_URL"] = UPDATE_LATEST_RELEASE_API_URL
-# Auto-update enabled for the Fioteab repo releases.
-UPDATES_DISABLED = False
+# TEMP: Auto-update is DISABLED.
+UPDATES_DISABLED = True
 if UPDATES_DISABLED:
     os.environ["COTEAB_UPDATES_DISABLED"] = "1"
 os.environ["WEBKIT_DISABLE_COMPOSITING_MODE"] = "1"
@@ -1332,6 +1332,9 @@ class Api:
         cfg = getattr(t, "config", {})
         if self._is_fishing_mode_enabled():
             if cfg.get("fishing_auto_merchant", False) or cfg.get("merchant_teleporter", False):
+                selected = cfg.get("standalone_merchant_log_merchants", []) or []
+                if name not in selected:
+                    return
                 with self._merchant_event_lock:
                     events = self._fishing_runtime_state.setdefault("merchant_event_queue", [])
                     if not isinstance(events, list):
