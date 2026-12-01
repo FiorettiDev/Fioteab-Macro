@@ -16,7 +16,6 @@ export default function DebugTestingPage() {
     const [failsafeLoading, setFailsafeLoading] = useState(false);
     const [moduleVip, setModuleVip] = useState(false);
     const [mmEnable, setMmEnable] = useState(false);
-    const [mmInterval, setMmInterval] = useState("720");
     const [mmSkip, setMmSkip] = useState("");
     const [moduleResult, setModuleResult] = useState<any>(null);
     const [moduleLoading, setModuleLoading] = useState(false);
@@ -42,7 +41,6 @@ export default function DebugTestingPage() {
     useEffect(() => {
         if (config) {
             setMmEnable(config.enable_memory_match || false);
-            setMmInterval(config.memory_match_interval_min || "720");
             setMmSkip(Array.isArray(config.memory_skip) ? config.memory_skip.join(", ") : "");
         }
     }, [config]);
@@ -95,7 +93,6 @@ export default function DebugTestingPage() {
             const skip = mmSkip.split(",").map((s) => s.trim()).filter(Boolean);
             const res = await window.pywebview?.api?.test_module?.("memory_match", {
                 enable_memory_match: mmEnable,
-                memory_match_interval_min: mmInterval,
                 memory_skip: skip,
             }, moduleVip);
             setModuleResult(res || null);
@@ -245,14 +242,6 @@ export default function DebugTestingPage() {
                         checked={mmEnable}
                         onChange={(val) => setMmEnable(val)}
                     />
-                    <div className="duration-input" style={{ marginBottom: "10px" }}>
-                        <label className="form-label">Interval (min):</label>
-                        <input
-                            className="form-input"
-                            value={mmInterval}
-                            onChange={(e) => setMmInterval(e.target.value)}
-                        />
-                    </div>
                     <div className="duration-input" style={{ marginBottom: "10px" }}>
                         <label className="form-label">Skip rewards (comma-separated):</label>
                         <input
