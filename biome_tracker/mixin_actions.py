@@ -2025,6 +2025,7 @@ class ActionsMixin:
         if not _sleep(1.0):
             return
 
+        accepted = set()
         for _ in range(5):
             if not _should_continue() or not _can_run():
                 return
@@ -2038,9 +2039,13 @@ class ActionsMixin:
             quest_key = match_quest(raw_text, questboard)
             quest_title = quest_key or "Unknown"
             enabled = bool(enabled_map.get(quest_key, False)) if quest_key else False
+            if quest_key and quest_key in accepted:
+                self._quest_board_click(*self.config.get("quest_exit_button", [0, 0]), allow_fishing=allow_fishing)
+                return
             action = "Accepted" if enabled else "Dismissed"
             entry = questboard.get(quest_key, {}) if quest_key else {}
             if enabled:
+                accepted.add(quest_key)
                 self._quest_board_click(*self.config.get("quest_claim_button", [0, 0]), allow_fishing=allow_fishing)
                 if embeds_enabled and self._quest_board_should_send_webhook(quest_title):
                     rewards = []
