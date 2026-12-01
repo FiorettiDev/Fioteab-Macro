@@ -17,11 +17,11 @@ import sys
 current_version = "v2.2.2-hotfix2"
 os.environ["COTEAB_MACRO_VERSION"] = current_version
 # Toggle: show the "Debug Testing" tab.
-DEBUG_TESTING_ENABLED = True
+DEBUG_TESTING_ENABLED = False
 UPDATE_LATEST_RELEASE_API_URL = "https://api.github.com/repos/FiorettiDev/Fioteab-Macro/releases/latest"
 os.environ["COTEAB_UPDATE_API_URL"] = UPDATE_LATEST_RELEASE_API_URL
-# TEMP: Auto-update is DISABLED.
-UPDATES_DISABLED = True
+# Auto-update enabled for the Fioteab repo releases.
+UPDATES_DISABLED = False
 if UPDATES_DISABLED:
     os.environ["COTEAB_UPDATES_DISABLED"] = "1"
 os.environ["WEBKIT_DISABLE_COMPOSITING_MODE"] = "1"
