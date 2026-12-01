@@ -10,34 +10,21 @@ QUESTBOARD_URL = (
     "refs/heads/main/assets/questboard.json"
 )
 
-DECLINE_TITLES = [
-    "Player Hunt #1",
-    "Player Hunt #2",
-    "Player Hunt #3",
-    "Resonance of Wind",
-    "Resonance of Frost",
-    "Resonance of Sea",
-    "Delivery I",
-    "River Angler",
-    "A symbol of luck #1",
-    "A symbol of luck #2",
-    "Resonance of Sand",
-    "Resonance of Flame",
-    "Resonance of Star",
-    "Delivery II",
-    "Minnow Rookie",
-    "Resonance of Corruption",
-    "Resonance of Darkness",
-    "Delivery III",
-    "Deep-Sea Hunter",
-    "Delivery IV",
-    "Delivery V",
-    "Legendary Fisher",
-]
+DECLINE_URL = (
+    "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/"
+    "refs/heads/main/assets/declinequestboard.json"
+)
 
 
-def decline_board() -> dict[str, dict[str, str]]:
-    return {title: {"quest_title": title} for title in DECLINE_TITLES}
+def decline_board(fetch_fn: Callable[[str], str] | None = None) -> dict[str, dict[str, str]]:
+    fetch = fetch_fn or _default_fetch
+    try:
+        data = json.loads(fetch(DECLINE_URL))
+        if isinstance(data, list):
+            return {str(title): {"quest_title": str(title)} for title in data if title}
+    except Exception:
+        pass
+    return {}
 
 
 DEFAULT_QUEST_TITLES = [
