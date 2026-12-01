@@ -452,6 +452,13 @@ class Api:
                     speed_multiplier_override=mult,
                     sleep_fn=lambda s: time.sleep(max(0.0, float(s))),
                 )
+            elif key == "memory":
+                ok = t._mm_walk_to_stand(
+                    allow_fishing=True,
+                    sleep_fn=lambda s: time.sleep(max(0.0, float(s))),
+                    should_continue=lambda: True,
+                    can_run=lambda: True,
+                )
             elif key in ("egg", "obby", "eden"):
                 filename = {"egg": "egg_route1.json", "obby": "obby.json", "eden": "eden.json"}[key]
                 events = _load_egg_route_events(Path(os.path.join(os.getcwd(), "paths", filename)))
@@ -510,6 +517,15 @@ class Api:
             return {"success": True, "raw": raw, "result": "Matched" if matched else "Rejected"}
         except Exception as e:
             return {"success": False, "error": str(e)}
+
+    def get_memory_rewards(self):
+        t = self._tracker
+        if not t:
+            return []
+        try:
+            return t._mm_rewards()
+        except Exception:
+            return []
 
     def open_appdata(self):
         try:
@@ -1393,6 +1409,7 @@ class Api:
                         on_f2_pressed_cb=lambda: (self.set_biome_detection(False), self._emit_shortcut("STOP")),
                         is_failsafe_ignored_cb=lambda: getattr(self._tracker, "_br_sc_running", False) or getattr(self._tracker, "_mt_running", False) or getattr(self._tracker, "auto_pop_state", False) or getattr(self._tracker, "on_auto_merchant_state", False) or getattr(self._tracker, "_egg_collecting", False),
                         run_quest_board_cb=lambda: self._tracker._run_quest_board_from_fishing(),
+                        run_memory_match_cb=lambda: self._tracker._run_memory_match_from_fishing(),
                     )
                 except Exception as e:
                     print(f"Fishing worker failed: {e}")

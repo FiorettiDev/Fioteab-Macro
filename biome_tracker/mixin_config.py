@@ -242,6 +242,10 @@ class ConfigMixin:
             "quest_dismiss_button": self.config.get("quest_dismiss_button", [0, 0]),
             "quest_exit_button": self.config.get("quest_exit_button", [0, 0]),
             "quest_ocr_pos": self.config.get("quest_ocr_pos", [0, 0, 0, 0]),
+            "enable_memory_match": self.config.get("enable_memory_match", False),
+            "memory_match_interval_min": self.config.get("memory_match_interval_min", "720"),
+            "memory_skip": self.config.get("memory_skip", []),
+            "memory_at": self.config.get("memory_at", 0),
         })
 
         if not config["auto_buff_glitched"]: config["auto_buff_glitched"] = auto_buff_glitched
@@ -525,7 +529,11 @@ class ConfigMixin:
                 "quest_claim_button": [0, 0],
                 "quest_dismiss_button": [0, 0],
                 "quest_exit_button": [0, 0],
-                "quest_ocr_pos": [0, 0, 0, 0]
+                "quest_ocr_pos": [0, 0, 0, 0],
+                "enable_memory_match": False,
+                "memory_match_interval_min": "720",
+                "memory_skip": [],
+                "memory_at": 0
             }
 
             if getattr(self, "biome_data", None):

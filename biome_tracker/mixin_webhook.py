@@ -518,6 +518,31 @@ class WebhookMixin:
         except Exception as e:
             self.error_logging(e, "Error in send_aura_webhook")
 
+    def send_memory_match_webhook(self, pairs):
+        urls = self.get_webhook_list()
+        if not urls:
+            self.append_log("Webhook URL is missing/not included in the config")
+            return
+        icon_url = "https://i.postimg.cc/rsXpGncL/Noteab-Biome-Tracker.png"
+        current_utc_time = str(datetime.now(timezone.utc))
+        color = 3066993 if pairs == 10 else 3447003
+        embed = {
+            "description": f"> ## Memory Match\n> ### {pairs}/10 pairs",
+            "color": color,
+            "timestamp": current_utc_time,
+            "footer": {
+                "text": f"""Fioteab Macro {current_ver}""",
+                "icon_url": icon_url
+            }
+        }
+        payload = {"embeds": [embed]}
+        for webhook_url in urls:
+            try:
+                response = requests.post(webhook_url, json=payload, timeout=8)
+                response.raise_for_status()
+            except Exception as e:
+                self.append_log(f"Failed to send memory match webhook: {e}")
+
     def send_quest_board_webhook(self, quest_name, action, rewards=None, raw_text=None, objective=None, difficulty=None):
         urls = self.get_webhook_list()
         if not urls:

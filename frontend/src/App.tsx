@@ -11,6 +11,7 @@ import FishingPage from "./pages/FishingPage";
 import MerchantPage from "./pages/MerchantPage";
 import QuestBoardPage from "./pages/QuestBoardPage";
 import DebugTestingPage from "./pages/DebugTestingPage";
+import MemoryMatchPage from "./pages/MemoryMatchPage";
 import AutoPopBuffPage from "./pages/AutoPopBuffPage";
 import AurasPage from "./pages/AurasPage";
 import PotionCraftPage from "./pages/PotionCraftPage";
@@ -68,6 +69,7 @@ const pages: Record<string, React.FC> = {
   merchant: MerchantPage,
   questboard: QuestBoardPage,
   debugtesting: DebugTestingPage,
+  memorymatch: MemoryMatchPage,
   autopopbuff: AutoPopBuffPage,
   auras: AurasPage,
   movements: MovementsPage,

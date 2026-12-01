@@ -723,6 +723,7 @@ def run_fishing_loop(
     on_f2_pressed_cb: Callable[[], None] | None = None,
     is_failsafe_ignored_cb: Callable[[], bool] | None = None,
     run_quest_board_cb: Callable[[], bool] | None = None,
+    run_memory_match_cb: Callable[[], bool] | None = None,
 ) -> None:
     stop_event = stop_event or threading.Event()
     config_provider = config_provider or _load_config_file
@@ -1338,6 +1339,16 @@ def run_fishing_loop(
                     last_start_fishing_click_at = None
                     continue
                 if not _should_continue() or not _can_run():
+                    continue
+
+            if run_memory_match_cb is not None:
+                try:
+                    memory_match_ran = bool(run_memory_match_cb())
+                except Exception:
+                    memory_match_ran = False
+                if memory_match_ran:
+                    was_runnable = False
+                    last_start_fishing_click_at = None
                     continue
 
             should_use_merchant = (

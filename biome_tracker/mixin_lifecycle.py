@@ -179,6 +179,9 @@ class LifecycleMixin:
         self.last_quest_board_time = datetime.min
         self._questboard_cache = None
         self._questboard_cache_at = 0.0
+        self._memory_match_running = False
+        self.last_memory_match_time = datetime.min
+        self._mm_looks = {}
         self._quest_board_webhook_sent = {}
         screenshot_dir = os.path.join(os.getcwd(), "images")
         try:
@@ -232,6 +235,8 @@ class LifecycleMixin:
         self.enable_quest_board_var    = ConfigVar(self.config, "enable_quest_board", False)
         self.quest_board_interval_var  = ConfigVar(self.config, "quest_board_interval_min", "30")
         self.quest_board_embeds_var    = ConfigVar(self.config, "quest_board_embeds", False)
+        self.enable_memory_match_var   = ConfigVar(self.config, "enable_memory_match", False)
+        self.memory_match_interval_var = ConfigVar(self.config, "memory_match_interval_min", "720")
         self.claim_daily_rewards_var   = ConfigVar(self.config, "claim_daily_rewards", True)
         self.auto_claim_interval_var   = ConfigVar(self.config, "auto_claim_interval", "30")
         self.enable_snowman_var         = ConfigVar(self.config, "enable_snowman_path", False)
