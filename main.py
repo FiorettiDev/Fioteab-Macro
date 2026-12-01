@@ -1479,6 +1479,7 @@ class Api:
                         is_failsafe_ignored_cb=lambda: getattr(self._tracker, "_br_sc_running", False) or getattr(self._tracker, "_mt_running", False) or getattr(self._tracker, "auto_pop_state", False) or getattr(self._tracker, "on_auto_merchant_state", False) or getattr(self._tracker, "_egg_collecting", False),
                         run_quest_board_cb=lambda: self._tracker._run_quest_board_from_fishing(),
                         run_memory_match_cb=lambda: self._tracker._run_memory_match_from_fishing(),
+                        run_daily_quest_cb=lambda: self._tracker._run_daily_quest_from_fishing(),
                     )
                 except Exception as e:
                     print(f"Fishing worker failed: {e}")

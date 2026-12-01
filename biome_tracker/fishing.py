@@ -724,6 +724,7 @@ def run_fishing_loop(
     is_failsafe_ignored_cb: Callable[[], bool] | None = None,
     run_quest_board_cb: Callable[[], bool] | None = None,
     run_memory_match_cb: Callable[[], bool] | None = None,
+    run_daily_quest_cb: Callable[[], bool] | None = None,
 ) -> None:
     stop_event = stop_event or threading.Event()
     config_provider = config_provider or _load_config_file
@@ -1341,7 +1342,13 @@ def run_fishing_loop(
                     quest_board_ran = bool(run_quest_board_cb())
                 except Exception:
                     quest_board_ran = False
-            if memory_match_ran or quest_board_ran:
+            daily_quest_ran = False
+            if run_daily_quest_cb is not None:
+                try:
+                    daily_quest_ran = bool(run_daily_quest_cb())
+                except Exception:
+                    daily_quest_ran = False
+            if memory_match_ran or quest_board_ran or daily_quest_ran:
                 was_runnable = False
                 last_start_fishing_click_at = None
                 continue
