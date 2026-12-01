@@ -499,7 +499,6 @@ class DetectionMixin:
             (self.eden_contract_loop, "Eden Contract"),
             (self.quest_board_loop, "Quest Board"),
             (self.memory_match_loop, "Memory Match"),
-            (self.standalone_merchant_loop, "Standalone Merchant"),
         ]
         self._detection_threads = []
         for func, name in funcs:
@@ -1376,13 +1375,17 @@ class DetectionMixin:
             self.use_portable_crack()
             self.last_crack_time = datetime.now()
 
-        if self.mt_var.get() and datetime.now() - self.last_mt_time >= mt_cooldown and not getattr(self,
+        mt_interval = timedelta(minutes=0.5) if self.config.get("log_based_merchant", False) else mt_cooldown
+        if self.mt_var.get() and datetime.now() - self.last_mt_time >= mt_interval and not getattr(self,
                                                                                                     '_br_sc_running',
                                                                                                     False) and not getattr(self, '_portable_crack_running', False) and not getattr(
                         self, '_mt_running', False) and not getattr(self, '_remote_running', False) and not getattr(
                         self, '_egg_collecting', False) and not getattr(self, 'auto_pop_state', False) and datetime.now() >= getattr(self, '_cancel_next_actions_until',
                                                                                 datetime.min) and not (self.config.get("enable_idle_mode", False)):
-            self.use_merchant_teleporter()
+            if self.config.get("log_based_merchant", False):
+                self._run_log_based_merchant()
+            elif (getattr(self, "anti_afk_var", None) and self.anti_afk_var.get()):
+                self.use_merchant_teleporter()
             self.last_mt_time = datetime.now()
 
         try:

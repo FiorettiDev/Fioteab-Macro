@@ -2180,6 +2180,22 @@ class ActionsMixin:
         finally:
             self._standalone_merchant_running = False
 
+    def _run_log_based_merchant(self):
+        from . import merchant_logs
+        selected = self.config.get("standalone_merchant_log_merchants", []) or []
+        if not selected:
+            return
+        addr_to_name = {}
+        for name, addrs in merchant_logs.ADDRESSES.items():
+            for addr in addrs:
+                addr_to_name[addr] = name
+        since = int(getattr(self, "_standalone_merchant_since", 0))
+        for addr, atime in merchant_logs.touched(since):
+            name = addr_to_name.get(addr)
+            if name and name in selected:
+                self._merchant_teleporter_impl(merchant_name=name)
+                self._standalone_merchant_since = int(atime)
+
     # --- Easter Egg Collection ---
     def egg_collect_loop(self):
         stopevent = self._detection_stop_event
