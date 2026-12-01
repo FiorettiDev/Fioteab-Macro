@@ -35,6 +35,29 @@ class RecorderMixin:
 
         threading.Thread(target=_align, daemon=True).start()
 
+    def align_camera_sync(self):
+        collections_btn = self.config.get("collections_button", [0, 0])
+        exit_collections_btn = self.config.get("exit_collections_button", [0, 0])
+
+        if collections_btn[0] > 0:
+            autoit.mouse_click("left", collections_btn[0], collections_btn[1])
+            time.sleep(0.3)
+
+        if exit_collections_btn[0] > 0:
+            autoit.mouse_click("left", exit_collections_btn[0], exit_collections_btn[1])
+            time.sleep(0.3)
+
+        start_x = exit_collections_btn[0] if exit_collections_btn[0] > 0 else 500
+        start_y = exit_collections_btn[1] if exit_collections_btn[1] > 0 else 500
+        autoit.mouse_move(start_x, start_y)
+        autoit.mouse_down("right")
+        time.sleep(0.1)
+        autoit.mouse_move(start_x, start_y + 75)
+        time.sleep(0.1)
+        autoit.mouse_up("right")
+        time.sleep(0.2)
+        print("[Camera] Alignment finished.")
+
     # ── Recording ────────────────────────────────────────────────────
     def start_recording_path(self):
         if getattr(self, "_is_recording", False):

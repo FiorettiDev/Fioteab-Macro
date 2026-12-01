@@ -568,7 +568,7 @@ class Api:
                 time.sleep(1.0)
                 t.append_log("[ModuleTest] align camera")
                 try:
-                    t.align_camera()
+                    t.align_camera_sync()
                 except Exception:
                     pass
                 time.sleep(0.5)

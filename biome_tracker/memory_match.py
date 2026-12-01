@@ -662,7 +662,7 @@ class MemoryMatchMixin:
         if not self._sleep_with_cancel(0.5, allow_fishing=allow_fishing):
             return
         try:
-            self.align_camera()
+            self.align_camera_sync()
         except Exception:
             pass
         if not self._mm_walk_to_stand(allow_fishing=allow_fishing):
