@@ -188,6 +188,15 @@ export default function MerchantPage() {
                     checked={config.merchant_teleporter || false}
                     onChange={handleMerchantTeleporterToggle}
                 />
+                {config.merchant_teleporter && (
+                    <ToggleSwitch
+                        label="Enable log based Auto Merchant"
+                        description="Use merchant logs to teleport (off = duration mode) (Requires Anti-AFK)"
+                        checked={config.log_based_merchant || false}
+                        onChange={(val) => updateConfig("log_based_merchant", val)}
+                    />
+                )}
+
                 {config.merchant_teleporter && !config.log_based_merchant && (
                     <div className="duration-input" style={{ marginTop: "6px", marginBottom: "10px" }}>
                         <label className="form-label">Usage Duration:</label>
@@ -198,15 +207,6 @@ export default function MerchantPage() {
                         />
                         <span className="unit">min</span>
                     </div>
-                )}
-
-                {config.merchant_teleporter && (
-                    <ToggleSwitch
-                        label="Enable log based Auto Merchant"
-                        description="Use merchant logs to teleport (off = duration mode)"
-                        checked={config.log_based_merchant || false}
-                        onChange={(val) => updateConfig("log_based_merchant", val)}
-                    />
                 )}
 
                 {config.merchant_teleporter && config.log_based_merchant && (
