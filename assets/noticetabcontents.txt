@@ -1,3 +1,6 @@
+# v2.3.1
+- Added toggleable merchants to fishing auto merchant.
+
 # v2.3.0 NEW Auto Memory Match
 - Added Auto Memory Match.
 - Added Log based Auto Merchant switch with toggleable merchants to teleport to.
