@@ -527,6 +527,64 @@ class Api:
         except Exception:
             return []
 
+    def test_module(self, module_key, overrides=None, non_vip=False):
+        t = self._tracker
+        if not t:
+            return {"success": False, "error": "Tracker not ready"}
+        overrides = overrides or {}
+        orig = t.config
+        try:
+            t.config = {**orig, **overrides}
+            t.config["non_vip_movement_path"] = bool(non_vip)
+            try:
+                t.activate_roblox_window()
+            except Exception:
+                pass
+            try:
+                hwnds = t._find_roblox_hwnds()
+                if hwnds:
+                    hwnd = hwnds[0]
+                    if win32gui.IsIconic(hwnd):
+                        win32gui.ShowWindow(hwnd, win32con.SW_RESTORE)
+                    win32gui.BringWindowToTop(hwnd)
+                    win32gui.SetForegroundWindow(hwnd)
+            except Exception:
+                pass
+            time.sleep(0.5)
+
+            if module_key == "memory_match":
+                from biome_tracker.fishing import _run_respawn_sequence
+                _run_respawn_sequence(
+                    sleep_interruptible=lambda s: time.sleep(max(0.0, float(s))),
+                    should_continue=lambda: True,
+                    can_run=lambda: True,
+                    action_delay_seconds=0.0,
+                    activate_roblox_cb=t.activate_roblox_window,
+                )
+                try:
+                    t.align_camera()
+                except Exception:
+                    pass
+                ok = t._mm_walk_to_stand(
+                    allow_fishing=True,
+                    sleep_fn=lambda s: time.sleep(max(0.0, float(s))),
+                    should_continue=lambda: True,
+                    can_run=lambda: True,
+                )
+                if not ok:
+                    return {"success": False, "error": "walk to stand failed"}
+                got = t.mm_play(
+                    lambda: False,
+                    lambda m: t.append_log(f"[MemoryMatch] {m}"),
+                    t.config.get("memory_skip", []) or [],
+                )
+                return {"success": True, "result": got}
+            return {"success": False, "error": f"Unknown module: {module_key}"}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+        finally:
+            t.config = orig
+
     def open_appdata(self):
         try:
             os.startfile(str(APPDATA_BASE))

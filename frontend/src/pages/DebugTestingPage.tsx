@@ -3,7 +3,7 @@ import ToggleSwitch from "../components/ToggleSwitch";
 import { useEffect, useState } from "react";
 
 export default function DebugTestingPage() {
-    const { error } = useConfig();
+    const { config, error } = useConfig();
     const [logs, setLogs] = useState<string[]>([]);
     const [path, setPath] = useState("fishing");
     const [vip, setVip] = useState(false);
@@ -14,6 +14,12 @@ export default function DebugTestingPage() {
     const [failsafeExpected, setFailsafeExpected] = useState("");
     const [failsafeResult, setFailsafeResult] = useState<any>(null);
     const [failsafeLoading, setFailsafeLoading] = useState(false);
+    const [moduleVip, setModuleVip] = useState(false);
+    const [mmEnable, setMmEnable] = useState(false);
+    const [mmInterval, setMmInterval] = useState("720");
+    const [mmSkip, setMmSkip] = useState("");
+    const [moduleResult, setModuleResult] = useState<any>(null);
+    const [moduleLoading, setModuleLoading] = useState(false);
 
     useEffect(() => {
         let cancelled = false;
@@ -32,6 +38,14 @@ export default function DebugTestingPage() {
             clearInterval(id);
         };
     }, []);
+
+    useEffect(() => {
+        if (config) {
+            setMmEnable(config.enable_memory_match || false);
+            setMmInterval(config.memory_match_interval_min || "720");
+            setMmSkip(Array.isArray(config.memory_skip) ? config.memory_skip.join(", ") : "");
+        }
+    }, [config]);
 
     if (error) return <div style={{ padding: "20px", color: "red" }}>Error: {error}</div>;
 
@@ -72,6 +86,23 @@ export default function DebugTestingPage() {
             setFailsafeResult({ success: false, error: String(e) });
         } finally {
             setFailsafeLoading(false);
+        }
+    };
+
+    const testMemoryMatch = async () => {
+        setModuleLoading(true);
+        try {
+            const skip = mmSkip.split(",").map((s) => s.trim()).filter(Boolean);
+            const res = await window.pywebview?.api?.test_module?.("memory_match", {
+                enable_memory_match: mmEnable,
+                memory_match_interval_min: mmInterval,
+                memory_skip: skip,
+            }, moduleVip);
+            setModuleResult(res || null);
+        } catch (e) {
+            setModuleResult({ success: false, error: String(e) });
+        } finally {
+            setModuleLoading(false);
         }
     };
 
@@ -188,6 +219,61 @@ export default function DebugTestingPage() {
                         )}
                     </div>
                 )}
+            </div>
+
+            <div className="card">
+                <div className="card-header">
+                    <div className="card-icon">🧩</div>
+                    <div>
+                        <h3>Module Testing</h3>
+                        <p>Run a full module (walk + function) with overridden settings</p>
+                    </div>
+                </div>
+
+                <ToggleSwitch
+                    label="VIP Pathing"
+                    description="Applies to all module tests (Off = NON-VIP, 1.22x walk speed)"
+                    checked={moduleVip}
+                    onChange={(val) => setModuleVip(val)}
+                />
+
+                <div style={{ marginTop: "12px", paddingTop: "12px", borderTop: "1px solid var(--border, #333)" }}>
+                    <h4 style={{ margin: "0 0 8px 0" }}>Auto Memory Match</h4>
+                    <ToggleSwitch
+                        label="Enable"
+                        description="enable_memory_match"
+                        checked={mmEnable}
+                        onChange={(val) => setMmEnable(val)}
+                    />
+                    <div className="duration-input" style={{ marginBottom: "10px" }}>
+                        <label className="form-label">Interval (min):</label>
+                        <input
+                            className="form-input"
+                            value={mmInterval}
+                            onChange={(e) => setMmInterval(e.target.value)}
+                        />
+                    </div>
+                    <div className="duration-input" style={{ marginBottom: "10px" }}>
+                        <label className="form-label">Skip rewards (comma-separated):</label>
+                        <input
+                            className="form-input"
+                            value={mmSkip}
+                            onChange={(e) => setMmSkip(e.target.value)}
+                        />
+                    </div>
+                    <button className="btn btn-secondary" disabled={moduleLoading} onClick={testMemoryMatch}>
+                        {moduleLoading ? "Testing..." : "Test Auto Memory Match"}
+                    </button>
+                    {moduleResult && (
+                        <div style={{ marginTop: "10px", fontFamily: "monospace", fontSize: "12px", whiteSpace: "pre-wrap" }}>
+                            {moduleResult.success ? (
+                                <div>Result: {JSON.stringify(moduleResult.result)}</div>
+                            ) : (
+                                <div style={{ color: "red" }}>Error: {moduleResult.error}</div>
+                            )}
+                        </div>
+                    )}
+                </div>
             </div>
 
             <div className="card">
