@@ -1,3 +1,14 @@
+# v2.3.0 NEW Auto Memory Match
+- Added Auto Memory Match.
+- Added Log based Auto Merchant switch with toggleable merchants to teleport to.
+- Added Fishing only quests (River Angler, Minnow Rookie, Deep-Sea Hunter, Legendary Fisher); these are only accepted while fishing is enabled.
+- Added Auto Quest Board while fishing and Auto Memory Match while fishing override toggles.
+- Improved Auto Quest Board accuracy with a decline and accept list, and 1/I OCR normalization.
+- Scheduling for Auto Memory Match, Quest Board and Daily Quest now runs back to back.
+- Fixed the quest board re-processing accepted quests when fewer than 5 exist.
+- Fixed OCR false positives via the decline list.
+- Fixed the daily quest overlapping the reset/align at startup.
+
 # v2.2.2-hotfix2
 - Fixed the build not including the needed RapidOCR documents, which made OCR return an error and never read.
 - Added a new debug test for the OCR fallback used for item use.
