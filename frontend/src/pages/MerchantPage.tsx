@@ -217,20 +217,27 @@ export default function MerchantPage() {
                         <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
                             {["Mari", "Jester", "Rin"].map((m) => {
                                 const selected = (config.standalone_merchant_log_merchants || []).includes(m);
-                                return (
-                                    <button
-                                        key={m}
-                                        onClick={() => {
-                                            const cur = config.standalone_merchant_log_merchants || [];
-                                            updateConfig("standalone_merchant_log_merchants",
-                                                selected ? cur.filter((x: string) => x !== m) : [...cur, m]);
-                                        }}
-                                        className="btn btn-secondary"
-                                        style={{ opacity: selected ? 1 : 0.5 }}
-                                    >
-                                        {m}
-                                    </button>
-                                );
+const colors: Record<string, string> = { Mari: "#FFFFFF", Jester: "#8e59e9", Rin: "#ea7d3d" };
+                                            const color = colors[m] || "#ffffff";
+                                            const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
+                                            return (
+                                                <button
+                                                    key={m}
+                                                    onClick={() => {
+                                                        const cur = config.standalone_merchant_log_merchants || [];
+                                                        updateConfig("standalone_merchant_log_merchants",
+                                                            selected ? cur.filter((x: string) => x !== m) : [...cur, m]);
+                                                    }}
+                                                    className="btn btn-secondary"
+                                                    style={{
+                                                        border: `1px solid ${selected ? color : `rgba(${r},${g},${b},0.15)`}`,
+                                                        background: selected ? `rgba(${r},${g},${b},0.15)` : "rgba(0,0,0,0.3)",
+                                                        color: selected ? color : `rgba(${r},${g},${b},0.5)`,
+                                                    }}
+                                                >
+                                                    {m}
+                                                </button>
+                                            );
                             })}
                         </div>
                     </div>
