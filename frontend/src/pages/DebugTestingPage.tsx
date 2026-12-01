@@ -279,7 +279,16 @@ export default function DebugTestingPage() {
                     {moduleResult && (
                         <div style={{ marginTop: "10px", fontFamily: "monospace", fontSize: "12px", whiteSpace: "pre-wrap" }}>
                             {moduleResult.success ? (
-                                <div>Result: {JSON.stringify(moduleResult.result)}</div>
+                                <>
+                                    <div>Result: {JSON.stringify(moduleResult.result)}</div>
+                                    {moduleResult.stats && (
+                                        <>
+                                            <div>Items recognized: {moduleResult.stats.recognized.count} ({moduleResult.stats.recognized.names.join(", ")})</div>
+                                            <div>Items failed to recognize: {moduleResult.stats.failed.count}</div>
+                                            <div>Items obtained: {moduleResult.stats.obtained.names.join(", ")}</div>
+                                        </>
+                                    )}
+                                </>
                             ) : (
                                 <div style={{ color: "red" }}>Error: {moduleResult.error}</div>
                             )}

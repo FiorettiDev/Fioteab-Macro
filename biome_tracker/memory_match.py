@@ -596,6 +596,14 @@ class MemoryMatchMixin:
             self._mm_paced(START_WAIT_S)
             self._mm_click(*_mid(o['start']))
             pairs = board.play()
+            recognized = [n for n in board.names.values() if n]
+            failed = sum(1 for k in board.faces if board.names.get(k) is None)
+            obtained = [board.names.get(k) for k in board.done if board.names.get(k)]
+            self._mm_last_stats = {
+                "recognized": {"count": len(recognized), "names": recognized},
+                "failed": {"count": failed},
+                "obtained": {"count": len(obtained), "names": obtained},
+            }
             if halt():
                 return None, 'stopped'
             if pairs is not None:

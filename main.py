@@ -578,7 +578,7 @@ class Api:
                     lambda m: t.append_log(f"[MemoryMatch] {m}"),
                     t.config.get("memory_skip", []) or [],
                 )
-                return {"success": True, "result": got}
+                return {"success": True, "result": got, "stats": getattr(t, "_mm_last_stats", None)}
             return {"success": False, "error": f"Unknown module: {module_key}"}
         except Exception as e:
             return {"success": False, "error": str(e)}
