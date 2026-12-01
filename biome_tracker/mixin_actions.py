@@ -1966,7 +1966,7 @@ class ActionsMixin:
 
     def _run_quest_board_cycle_impl(self, allow_fishing=False):
         from .fishing import _autoit_key_tap, _run_respawn_sequence
-        from .quest_board import load_questboard, match_quest
+        from .quest_board import load_questboard, match_quest_scored, decline_board
 
         if not self.detection_running or self._detection_stop_event.is_set():
             return
@@ -2025,6 +2025,7 @@ class ActionsMixin:
         if not _sleep(1.0):
             return
 
+        decline_qb = decline_board()
         accepted = set()
         for _ in range(5):
             if not _should_continue() or not _can_run():
@@ -2036,9 +2037,16 @@ class ActionsMixin:
             except Exception:
                 ocr_text = ""
             raw_text = str(ocr_text or "").strip()
-            quest_key = match_quest(raw_text, questboard)
-            quest_title = quest_key or "Unknown"
-            enabled = bool(enabled_map.get(quest_key, False)) if quest_key else False
+            accept_key, accept_score = match_quest_scored(raw_text, questboard)
+            decline_key, decline_score = match_quest_scored(raw_text, decline_qb)
+            if decline_score > accept_score:
+                quest_key = None
+                quest_title = decline_key or "Unknown"
+                enabled = False
+            else:
+                quest_key = accept_key
+                quest_title = quest_key or "Unknown"
+                enabled = bool(enabled_map.get(quest_key, False)) if quest_key else False
             if quest_key and quest_key in accepted:
                 self._quest_board_click(*self.config.get("quest_exit_button", [0, 0]), allow_fishing=allow_fishing)
                 return

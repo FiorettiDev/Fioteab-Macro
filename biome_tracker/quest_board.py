@@ -10,6 +10,36 @@ QUESTBOARD_URL = (
     "refs/heads/main/assets/questboard.json"
 )
 
+DECLINE_TITLES = [
+    "Player Hunt #1",
+    "Player Hunt #2",
+    "Player Hunt #3",
+    "Resonance of Wind",
+    "Resonance of Frost",
+    "Resonance of Sea",
+    "Delivery I",
+    "River Angler",
+    "A symbol of luck #1",
+    "A symbol of luck #2",
+    "Resonance of Sand",
+    "Resonance of Flame",
+    "Resonance of Star",
+    "Delivery II",
+    "Minnow Rookie",
+    "Resonance of Corruption",
+    "Resonance of Darkness",
+    "Delivery III",
+    "Deep-Sea Hunter",
+    "Delivery IV",
+    "Delivery V",
+    "Legendary Fisher",
+]
+
+
+def decline_board() -> dict[str, dict[str, str]]:
+    return {title: {"quest_title": title} for title in DECLINE_TITLES}
+
+
 DEFAULT_QUEST_TITLES = [
     "Basic Hunt",
     "Epic Hunt",
@@ -55,6 +85,7 @@ def load_questboard(fetch_fn: Callable[[str], str] | None = None) -> dict[str, A
 
 def normalize_label(text: str) -> str:
     text = str(text or "").lower().replace("'", "").replace("\u2022", "")
+    text = text.replace("1", "i")
     return re.sub(r"[^a-z0-9]+", " ", text).strip()
 
 
