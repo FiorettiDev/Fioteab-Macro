@@ -1329,27 +1329,24 @@ def run_fishing_loop(
             if not _should_continue() or not _can_run():
                 continue
 
-            if run_quest_board_cb is not None:
-                try:
-                    quest_board_ran = bool(run_quest_board_cb())
-                except Exception:
-                    quest_board_ran = False
-                if quest_board_ran:
-                    was_runnable = False
-                    last_start_fishing_click_at = None
-                    continue
-                if not _should_continue() or not _can_run():
-                    continue
-
+            memory_match_ran = False
+            quest_board_ran = False
             if run_memory_match_cb is not None:
                 try:
                     memory_match_ran = bool(run_memory_match_cb())
                 except Exception:
                     memory_match_ran = False
-                if memory_match_ran:
-                    was_runnable = False
-                    last_start_fishing_click_at = None
-                    continue
+            if run_quest_board_cb is not None:
+                try:
+                    quest_board_ran = bool(run_quest_board_cb())
+                except Exception:
+                    quest_board_ran = False
+            if memory_match_ran or quest_board_ran:
+                was_runnable = False
+                last_start_fishing_click_at = None
+                continue
+            if not _should_continue() or not _can_run():
+                continue
 
             should_use_merchant = (
                 _state_flag("merchant_reset_pending")

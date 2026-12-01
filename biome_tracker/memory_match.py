@@ -670,6 +670,15 @@ class MemoryMatchMixin:
         self.activate_roblox_window()
         if not self._sleep_with_cancel(0.5, allow_fishing=allow_fishing):
             return
+        from .fishing import _run_respawn_sequence
+        if not _run_respawn_sequence(
+            sleep_interruptible=lambda s: self._sleep_with_cancel(s, allow_fishing=allow_fishing),
+            should_continue=lambda: self.detection_running and not self._detection_stop_event.is_set(),
+            can_run=lambda: True,
+            action_delay_seconds=0.0,
+            activate_roblox_cb=self.activate_roblox_window,
+        ):
+            return
         try:
             self.align_camera_sync()
         except Exception:
