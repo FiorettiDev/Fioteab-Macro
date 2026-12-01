@@ -196,6 +196,69 @@ export default function MerchantPage() {
                     </div>
                 )}
 
+                <div style={{ marginTop: "12px", paddingTop: "12px", borderTop: "1px solid rgba(255,255,255,0.06)" }}>
+                    <ToggleSwitch
+                        label="Enable Standalone Auto Merchant"
+                        description="Independent of auto merchant while fishing"
+                        checked={config.enable_standalone_merchant || false}
+                        onChange={(val) => {
+                            if (val && config.standalone_merchant_mode !== "log" && !config.anti_afk) {
+                                alert("Anti-AFK is required to be on, turn it on at the Other Features tab first");
+                                return;
+                            }
+                            updateConfig("enable_standalone_merchant", val);
+                        }}
+                    />
+
+                    {config.enable_standalone_merchant && (
+                        <>
+                            <ToggleSwitch
+                                label="Log-based teleporting"
+                                description="Off = usage duration mode"
+                                checked={config.standalone_merchant_mode === "log"}
+                                onChange={(val) => updateConfig("standalone_merchant_mode", val ? "log" : "duration")}
+                            />
+
+                            {config.standalone_merchant_mode === "log" ? (
+                                <div style={{ marginTop: "10px" }}>
+                                    <label style={{ marginBottom: "8px", display: "block", fontFamily: '"Sarpanch", sans-serif', textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.05em", color: "var(--text-secondary)" }}>
+                                        Teleport to these merchants:
+                                    </label>
+                                    <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
+                                        {["Mari", "Jester", "Rin"].map((m) => {
+                                            const selected = (config.standalone_merchant_log_merchants || []).includes(m);
+                                            return (
+                                                <button
+                                                    key={m}
+                                                    onClick={() => {
+                                                        const cur = config.standalone_merchant_log_merchants || [];
+                                                        updateConfig("standalone_merchant_log_merchants",
+                                                            selected ? cur.filter((x: string) => x !== m) : [...cur, m]);
+                                                    }}
+                                                    className="btn btn-secondary"
+                                                    style={{ opacity: selected ? 1 : 0.5 }}
+                                                >
+                                                    {m}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            ) : (
+                                <div className="duration-input" style={{ marginTop: "10px", marginBottom: "10px", opacity: config.anti_afk ? 1 : 0.5 }}>
+                                    <label className="form-label">Usage Duration:</label>
+                                    <input
+                                        className="form-input"
+                                        value={config.mt_duration || "1"}
+                                        onChange={(e) => updateConfig("mt_duration", e.target.value)}
+                                    />
+                                    <span className="unit">min</span>
+                                </div>
+                            )}
+                        </>
+                    )}
+                </div>
+
                 <ToggleSwitch
                     label="Merchant log notifications"
                     description="Send merchant arrivals detected from logs to your webhook. Shop screenshots are still sent after merchant interaction."

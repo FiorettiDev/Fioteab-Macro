@@ -499,6 +499,7 @@ class DetectionMixin:
             (self.eden_contract_loop, "Eden Contract"),
             (self.quest_board_loop, "Quest Board"),
             (self.memory_match_loop, "Memory Match"),
+            (self.standalone_merchant_loop, "Standalone Merchant"),
         ]
         self._detection_threads = []
         for func, name in funcs:

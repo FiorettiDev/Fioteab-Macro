@@ -246,6 +246,9 @@ class ConfigMixin:
             "memory_match_interval_min": self.config.get("memory_match_interval_min", "720"),
             "memory_skip": self.config.get("memory_skip", []),
             "memory_at": self.config.get("memory_at", 0),
+            "enable_standalone_merchant": self.config.get("enable_standalone_merchant", False),
+            "standalone_merchant_mode": self.config.get("standalone_merchant_mode", "duration"),
+            "standalone_merchant_log_merchants": self.config.get("standalone_merchant_log_merchants", []),
         })
 
         if not config["auto_buff_glitched"]: config["auto_buff_glitched"] = auto_buff_glitched
@@ -533,7 +536,10 @@ class ConfigMixin:
                 "enable_memory_match": False,
                 "memory_match_interval_min": "720",
                 "memory_skip": [],
-                "memory_at": 0
+                "memory_at": 0,
+                "enable_standalone_merchant": False,
+                "standalone_merchant_mode": "duration",
+                "standalone_merchant_log_merchants": ["Mari", "Jester", "Rin"]
             }
 
             if getattr(self, "biome_data", None):

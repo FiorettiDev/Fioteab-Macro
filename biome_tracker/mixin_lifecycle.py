@@ -182,6 +182,9 @@ class LifecycleMixin:
         self._memory_match_running = False
         self.last_memory_match_time = datetime.min
         self.last_daily_quest_time = datetime.min
+        self.last_standalone_merchant = datetime.min
+        self._standalone_merchant_running = False
+        self._standalone_merchant_since = 0
         self._mm_looks = {}
         self._quest_board_webhook_sent = {}
         screenshot_dir = os.path.join(os.getcwd(), "images")

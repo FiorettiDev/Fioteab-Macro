@@ -2092,6 +2092,94 @@ class ActionsMixin:
             activate_roblox_cb=self.activate_roblox_window,
         )
 
+    # --- Standalone Auto Merchant ---
+    def standalone_merchant_loop(self):
+        stopevent = self._detection_stop_event
+        while self.detection_running and not stopevent.is_set():
+            try:
+                if not self.config.get("enable_standalone_merchant", False):
+                    if stopevent.wait(2):
+                        return
+                    continue
+                if self.is_fishing_mode_enabled():
+                    if stopevent.wait(2):
+                        return
+                    continue
+                mode = self.config.get("standalone_merchant_mode", "duration")
+                if mode == "duration":
+                    if not (getattr(self, "anti_afk_var", None) and self.anti_afk_var.get()):
+                        if stopevent.wait(2):
+                            return
+                        continue
+                    try:
+                        interval = float(self.config.get("mt_duration", "1"))
+                    except Exception:
+                        interval = 1.0
+                else:
+                    interval = 0.5
+                if (datetime.now() - getattr(self, "last_standalone_merchant", datetime.min)) < timedelta(minutes=interval):
+                    if stopevent.wait(2):
+                        return
+                    continue
+                if (
+                    getattr(self, "_br_sc_running", False)
+                    or getattr(self, "_mt_running", False)
+                    or getattr(self, "auto_pop_state", False)
+                    or getattr(self, "on_auto_merchant_state", False)
+                    or getattr(self, "_auto_merchant_running", False)
+                    or getattr(self, "_fishing_busy", False)
+                    or self.reconnecting_state
+                    or getattr(self, "_obby_running", False)
+                    or getattr(self, "_egg_collecting", False)
+                    or getattr(self, "_eden_running", False)
+                    or getattr(self, "_potion_thread_active", False)
+                    or getattr(self, "_standalone_merchant_running", False)
+                    or self._is_fishing_blocked()
+                ):
+                    if stopevent.wait(2):
+                        return
+                    continue
+                if not self.check_roblox_procs():
+                    if stopevent.wait(2):
+                        return
+                    continue
+                self._action_scheduler.enqueue_action(self._scheduled_standalone_merchant, name="standalone_merchant", priority=4)
+                while getattr(self, "_standalone_merchant_running", False) and self.detection_running and not stopevent.wait(0.1):
+                    pass
+                self.last_standalone_merchant = datetime.now()
+            except Exception as error:
+                self.error_logging(error, "Error in standalone_merchant_loop")
+                if stopevent.wait(1):
+                    return
+            if stopevent.wait(1):
+                return
+
+    def _scheduled_standalone_merchant(self):
+        self._standalone_merchant_running = True
+        try:
+            mode = self.config.get("standalone_merchant_mode", "duration")
+            if mode == "duration":
+                self._merchant_teleporter_impl()
+            else:
+                from . import merchant_logs
+                selected = self.config.get("standalone_merchant_log_merchants", []) or []
+                if not selected:
+                    return
+                addr_to_name = {}
+                for name, addrs in merchant_logs.ADDRESSES.items():
+                    for addr in addrs:
+                        addr_to_name[addr] = name
+                since = int(getattr(self, "_standalone_merchant_since", 0))
+                for addr, atime in merchant_logs.touched(since):
+                    name = addr_to_name.get(addr)
+                    if name and name in selected:
+                        self._merchant_teleporter_impl(merchant_name=name)
+                        self._standalone_merchant_since = int(atime)
+        except Exception as e:
+            self.error_logging(e, "Error in _scheduled_standalone_merchant")
+        finally:
+            self._standalone_merchant_running = False
+
     # --- Easter Egg Collection ---
     def egg_collect_loop(self):
         stopevent = self._detection_stop_event
