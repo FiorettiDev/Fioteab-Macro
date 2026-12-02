@@ -7,7 +7,7 @@
 - Full disclosure. This fork has been made with the help of AI. If you don't agree with that, that's fully understandable. Therefor I also won't take any donations myself.
 2) The project.
 - This project is a fork of the original [Noteab's Biome Macro](https://github.com/NotWindyZ/Noteab-Macro/) and [Coteab Macro](https://github.com/xVapure/Noteab-Macro).
-- Abides by the [Apache 2.0 license](https://github.com/NotWindyZ/Noteab-Macro/blob/main/LICENSE).
+- Abides by the [GPL 3.0 license](https://github.com/FiorettiDev/Fioteab-Macro/blob/main/LICENSE.txt).
 ## II. About Coteab Macro
 1) What does Coteab Macro offer?
 - Merchant detection using OCR detection
