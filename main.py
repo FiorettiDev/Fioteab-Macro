@@ -1326,11 +1326,6 @@ class Api:
         if not any(enabled.values()):
             return False
 
-        orig_cfg = t.config
-        if fishing_only:
-            cfg2 = dict(orig_cfg)
-            cfg2["disabled_biomes_br_sc"] = disabled_biomes
-            t.config = cfg2
         ran = False
         try:
             t._fishing_br_sc_override = True
@@ -1344,7 +1339,7 @@ class Api:
                         interval = 30.0
                     if (datetime.now() - getattr(t, last_attr, datetime.min)) < timedelta(minutes=interval):
                         return False
-                    t._use_br_sc_impl(name)
+                    t._use_br_sc_impl(name, disabled_biomes=disabled_biomes)
                     setattr(t, last_attr, datetime.now())
                     return True
 
@@ -1357,7 +1352,7 @@ class Api:
             finally:
                 t._fishing_br_sc_override = False
         finally:
-            t.config = orig_cfg
+            pass
         return ran
 
     def _run_fishing_br_sc_sequence(self):
@@ -1532,7 +1527,6 @@ class Api:
                         log_prefix="[FishingMode]",
                         print_start_stop=True,
                         on_failsafe_timeout=self._on_fishing_failsafe_timeout,
-                        run_br_sc_sequence_cb=self._run_fishing_br_sc_sequence,
                         run_merchant_sequence_cb=self._run_fishing_merchant_sequence,
                         activate_roblox_cb=self._tracker.activate_roblox_window,
                         runtime_state=self._fishing_runtime_state,

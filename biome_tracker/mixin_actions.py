@@ -4215,10 +4215,11 @@ class ActionsMixin:
             except Exception:
                 pass
 
-    def _use_br_sc_impl(self, item_name):
+    def _use_br_sc_impl(self, item_name, disabled_biomes=None):
         self._br_sc_running = True
         fishing_override = bool(getattr(self, "_fishing_br_sc_override", False))
         _inventory_opened = False
+        biomes = disabled_biomes if disabled_biomes is not None else self.config.get("disabled_biomes_br_sc", [])
         try:
             def _cancelled():
                 if fishing_override:
@@ -4226,7 +4227,7 @@ class ActionsMixin:
                         not self.detection_running
                         or self.reconnecting_state
                         or self.current_biome in ("GLITCHED", "DREAMSPACE", "CYBERSPACE")
-                        or self.current_biome in self.config.get("disabled_biomes_br_sc", [])
+                        or self.current_biome in biomes
                     )
                 return (
                     not self.detection_running
@@ -4236,7 +4237,7 @@ class ActionsMixin:
                     or self._is_fishing_blocked()
                     or self.config.get("enable_potion_crafting")
                     or self.current_biome in ("GLITCHED", "DREAMSPACE", "CYBERSPACE")
-                    or self.current_biome in self.config.get("disabled_biomes_br_sc", [])
+                    or self.current_biome in biomes
                     or getattr(self, "_mt_running", False)
                     or (getattr(self, "_egg_collecting", False) or getattr(self, "_eden_running", False) or getattr(self, "_potion_thread_active", False))
                     or (getattr(self, "enable_potion_crafting_var", None) and self.enable_potion_crafting_var.get())

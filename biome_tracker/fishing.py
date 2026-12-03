@@ -184,8 +184,6 @@ def load_fishing_config(raw_config: dict[str, Any] | None = None) -> dict[str, A
         "fishing_movement_aura_delay_seconds": _coerce_float(raw.get("fishing_movement_aura_delay_seconds"), 0.67, 0.1, 2.0),
         "merchant_teleporter": bool(raw.get("merchant_teleporter", False)),
         "fishing_auto_merchant": bool(raw.get("fishing_auto_merchant", raw.get("fishing_use_merchant_every_x_fish", False))),
-        "fishing_use_br_sc_every_x_fish": bool(raw.get("fishing_use_br_sc_every_x_fish", False)),
-        "fishing_br_sc_every_x_fish": _coerce_int(raw.get("fishing_br_sc_every_x_fish"), 30, 1, 100000),
         "fishing_actions_delay_ms": _coerce_int(raw.get("fishing_actions_delay_ms"), 100, -2000, 5000),
         "fishing_playback_multiplier": _coerce_float(raw.get("fishing_playback_multiplier"), 1.0, 1.0, 2.0),
         "non_vip_movement_path": bool(raw.get("non_vip_movement_path", False)),
@@ -711,7 +709,6 @@ def run_fishing_loop(
     log_prefix: str = "[Fishing]",
     print_start_stop: bool = True,
     on_failsafe_timeout: Callable[[], None] | None = None,
-    run_br_sc_sequence_cb: Callable[[], bool] | None = None,
     run_merchant_sequence_cb: Callable[[], bool] | None = None,
     activate_roblox_cb: Callable[[], None] | None = None,
     runtime_state: dict[str, Any] | None = None,
@@ -744,14 +741,6 @@ def run_fishing_loop(
             on_failsafe_timeout()
         except Exception:
             pass
-
-    def _run_br_sc_sequence() -> bool:
-        if run_br_sc_sequence_cb is None:
-            return False
-        try:
-            return bool(run_br_sc_sequence_cb())
-        except Exception:
-            return False
 
     def _run_merchant_sequence() -> bool:
         if run_merchant_sequence_cb is None:
@@ -791,7 +780,7 @@ def run_fishing_loop(
             time.sleep(min(poll, remaining))
         return _should_continue() and _can_run()
 
-    def _get_due_actions() -> tuple[bool, int, bool, bool]:
+    def _get_due_actions() -> tuple[bool, int, bool]:
         sell_after = max(1, int(cfg.get("fishing_sell_after_x_fish", 30)))
         should_sell = bool(cfg.get("fishing_enable_selling", False)) and (fish_caught_count >= sell_after or _state_counter("fish_sale_remaining") > 0)
         sell_count = max(1, int(cfg.get("fishing_sell_how_many_fish", 1)))
@@ -801,9 +790,7 @@ def run_fishing_loop(
             and (bool(cfg.get("fishing_auto_merchant", False)) or bool(cfg.get("merchant_teleporter", False)))
         )
 
-        should_use_br_sc = False
-
-        return should_sell, sell_count, should_use_merchant, should_use_br_sc
+        return should_sell, sell_count, should_use_merchant
 
     cfg = load_fishing_config(config_provider())
     next_cfg_refresh_at = time.monotonic()
@@ -1116,7 +1103,7 @@ def run_fishing_loop(
                         _set_state_flag("force_sell_on_next_cycle", False)
                         continue
                     _set_state_flag("force_sell_on_next_cycle", False)
-                should_sell, sell_count, should_use_merchant, should_use_br_sc = _get_due_actions()
+                should_sell, sell_count, should_use_merchant = _get_due_actions()
 
                 if should_use_merchant:
                     _set_state_flag("initial_start_pending", False)
@@ -1125,12 +1112,6 @@ def run_fishing_loop(
                         last_start_fishing_click_at = None
                         was_runnable = False
                         continue
-                    if should_use_br_sc:
-                        print(f"{log_prefix} BR/SC flow triggered after pending merchant.")
-                        br_sc_ran = _run_br_sc_sequence()
-                        if br_sc_ran:
-                            fish_caught_since_br_sc = 0
-                        _persist_runtime_counters()
                     last_start_fishing_click_at = None
                     was_runnable = False
                     continue
@@ -1145,34 +1126,13 @@ def run_fishing_loop(
                         continue
                     fish_caught_count = 0
                     _persist_runtime_counters()
-                    _, _, should_use_merchant, should_use_br_sc = _get_due_actions()
+                    _, _, should_use_merchant = _get_due_actions()
                     if should_use_merchant:
                         print(f"{log_prefix} merchant flow triggered after pending selling.")
                         if not _run_pending_merchant():
                             last_start_fishing_click_at = None
                             was_runnable = False
                             continue
-                    if should_use_br_sc:
-                        print(f"{log_prefix} BR/SC flow triggered after pending selling.")
-                        br_sc_ran = _run_br_sc_sequence()
-                        if br_sc_ran:
-                            fish_caught_since_br_sc = 0
-                        _persist_runtime_counters()
-                    last_start_fishing_click_at = None
-                    was_runnable = False
-                    continue
-
-                if should_use_br_sc:
-                    _set_state_flag("initial_start_pending", False)
-                    print(
-                        f"{log_prefix} pending BR/SC flow triggered before fishing path "
-                        f"after {fish_caught_since_br_sc} catches."
-                    )
-                    br_sc_ran = _run_br_sc_sequence()
-                    if br_sc_ran:
-                        fish_caught_since_br_sc = 0
-                    _persist_runtime_counters()
-
                     last_start_fishing_click_at = None
                     was_runnable = False
                     continue
@@ -1371,8 +1331,6 @@ def run_fishing_loop(
                 ))
             )
 
-            should_use_br_sc = False
-
             if bool(cfg.get("fishing_enable_selling", False)):
                 sell_after = int(cfg.get("fishing_sell_after_x_fish", 30))
                 sell_count = int(cfg.get("fishing_sell_how_many_fish", 1))
@@ -1398,13 +1356,6 @@ def run_fishing_loop(
                             _set_busy(False)
                             continue
 
-                    if should_use_br_sc:
-                        print(f"{log_prefix} BR/SC flow triggered after selling.")
-                        br_sc_ran = _run_br_sc_sequence()
-                        if br_sc_ran:
-                            fish_caught_since_br_sc = 0
-                        _persist_runtime_counters()
-
                     was_runnable = False
                     last_start_fishing_click_at = None
                     _set_busy(False)
@@ -1419,13 +1370,6 @@ def run_fishing_loop(
                     was_runnable = False
                     last_start_fishing_click_at = None
                     continue
-
-                if should_use_br_sc:
-                    print(f"{log_prefix} BR/SC flow triggered after merchant.")
-                    br_sc_ran = _run_br_sc_sequence()
-                    if br_sc_ran:
-                        fish_caught_since_br_sc = 0
-                    _persist_runtime_counters()
 
                 was_runnable = False
                 last_start_fishing_click_at = None
