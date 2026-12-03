@@ -364,7 +364,7 @@ export default function CustomizationPage() {
                         </button>
 
                         <button className="btn btn-secondary" style={{ marginTop: "10px" }} onClick={resetCustomizations}>
-                            Reset Customizations
+                            Reset Customizations (reopen the macro to take effect!)
                         </button>
                     </div>
                 </div>
