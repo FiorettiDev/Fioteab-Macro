@@ -64,31 +64,31 @@
         "thumbnail_url": "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/images/SINGULARITY.png"
     },
     "the citadel of orders": {
-        "color": "#ffffff",
+        "color": "#e7c698",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/admin/thecitadeloforders_biome.png"
     },
     "the hyperspace realm": {
-        "color": "#ffffff",
+        "color": "#0d1d4a",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/admin/thehyperspacerealm_biome.png"
     },
     "the red full moon": {
-        "color": "#ffffff",
+        "color": "#a90303",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/admin/theredfullmoon_biome.png"
     },
     "lost forest": {
-        "color": "#ffffff",
+        "color": "#70ff70",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/common/lostforest_biome.png"
     },
     "radiant forest": {
-        "color": "#ffffff",
+        "color": "#bc47ff",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/rare/radiantforest_biome.png"
     },
     "blazing sun": {
-        "color": "#ffffff",
+        "color": "#FFFF00",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/event/blazingsun_biome.png"
     },
     "blood rain": {
-        "color": "#ffffff",
+        "color": "#B73134",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/event/bloodrain_biome.png"
     },
     "graveyard": {
@@ -96,15 +96,15 @@
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/event/graveyard_biome.png"
     },
     "incinerator": {
-        "color": "#ffffff",
+        "color": "#fc6537",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/event/incinerator_biome.png"
     },
     "pumpkin moon": {
-        "color": "#ffffff",
+        "color": "#D55F09",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/event/pumpkinmoon_biome.png"
     },
     "the null's existance": {
-        "color": "#ffffff",
+        "color": "#0d0000",
         "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/admin/thenullsexistance_biome.png"
     }
 }
