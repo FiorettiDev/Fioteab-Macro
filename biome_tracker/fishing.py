@@ -725,6 +725,7 @@ def run_fishing_loop(
     run_quest_board_cb: Callable[[], bool] | None = None,
     run_memory_match_cb: Callable[[], bool] | None = None,
     run_daily_quest_cb: Callable[[], bool] | None = None,
+    run_br_sc_bs_queue_cb: Callable[[], bool] | None = None,
 ) -> None:
     stop_event = stop_event or threading.Event()
     config_provider = config_provider or _load_config_file
@@ -800,9 +801,7 @@ def run_fishing_loop(
             and (bool(cfg.get("fishing_auto_merchant", False)) or bool(cfg.get("merchant_teleporter", False)))
         )
 
-        use_br_sc_every_x = bool(cfg.get("fishing_use_br_sc_every_x_fish", False))
-        br_sc_after = max(1, int(cfg.get("fishing_br_sc_every_x_fish", 30)))
-        should_use_br_sc = use_br_sc_every_x and (fish_caught_since_br_sc >= br_sc_after)
+        should_use_br_sc = False
 
         return should_sell, sell_count, should_use_merchant, should_use_br_sc
 
@@ -1330,6 +1329,16 @@ def run_fishing_loop(
             if not _should_continue() or not _can_run():
                 continue
 
+            if run_br_sc_bs_queue_cb is not None:
+                try:
+                    br_sc_bs_ran = bool(run_br_sc_bs_queue_cb())
+                except Exception:
+                    br_sc_bs_ran = False
+                if br_sc_bs_ran:
+                    was_runnable = False
+                    last_start_fishing_click_at = None
+                    continue
+
             memory_match_ran = False
             quest_board_ran = False
             if run_memory_match_cb is not None:
@@ -1362,9 +1371,7 @@ def run_fishing_loop(
                 ))
             )
 
-            use_br_sc_every_x = bool(cfg.get("fishing_use_br_sc_every_x_fish", False))
-            br_sc_after = max(1, int(cfg.get("fishing_br_sc_every_x_fish", 30)))
-            should_use_br_sc = use_br_sc_every_x and (fish_caught_since_br_sc >= br_sc_after)
+            should_use_br_sc = False
 
             if bool(cfg.get("fishing_enable_selling", False)):
                 sell_after = int(cfg.get("fishing_sell_after_x_fish", 30))

@@ -76,7 +76,6 @@ export default function FishingPage() {
     const fishingMerchantEnabled = config.fishing_auto_merchant || false;
     const fishingQuestBoardEnabled = config.fishing_quest_board || false;
     const fishingMemoryMatchEnabled = config.fishing_memory_match || false;
-    const fishingBrScEnabled = config.fishing_use_br_sc_every_x_fish || false;
     const buggedUiFailsafe = config.fishing_bugged_ui_rejoin_failsafe !== false;
 
     const displayAllCalibrationsOnScreen = async () => {
@@ -258,23 +257,74 @@ export default function FishingPage() {
                 />
 
                 <ToggleSwitch
-                    label="Use BR/SC every x fishes"
-                    description="After x fish catches, run BR then SC with the usual OCR failsafe. If multiple flows trigger together, order is: sell -> merchant -> BR/SC."
-                    checked={fishingBrScEnabled}
-                    onChange={(val) => updateConfig("fishing_use_br_sc_every_x_fish", val)}
+                    label="Use BR/SC/BS while fishing"
+                    description="Run Biome Randomizer, Strange Controller and Biome Selector during fishing downtimes."
+                    checked={config.fishing_use_br_sc_bs || false}
+                    onChange={(val) => updateConfig("fishing_use_br_sc_bs", val)}
                 />
-                {fishingBrScEnabled && (
-                    <div className="form-row" style={{ marginTop: "8px" }}>
-                        <div className="form-group">
-                            <label className="form-label">Use BR/SC every x fish</label>
-                            <input
-                                className="form-input"
-                                value={config.fishing_br_sc_every_x_fish ?? "30"}
-                                onChange={(e) => updateConfig("fishing_br_sc_every_x_fish", e.target.value)}
-                                style={{ width: "90px" }}
-                            />
+
+                {config.fishing_use_br_sc_bs && (
+                    <ToggleSwitch
+                        label="Change settings for fishing only"
+                        description="Use separate BR/SC/BS switches and biome exclusions for fishing."
+                        checked={config.fishing_br_sc_bs_fishing_only || false}
+                        onChange={(val) => updateConfig("fishing_br_sc_bs_fishing_only", val)}
+                    />
+                )}
+
+                {config.fishing_use_br_sc_bs && config.fishing_br_sc_bs_fishing_only && (
+                    <>
+                        <ToggleSwitch
+                            label="Biome Randomizer"
+                            description="Enable BR during fishing."
+                            checked={config.fishing_br || false}
+                            onChange={(val) => updateConfig("fishing_br", val)}
+                        />
+                        <ToggleSwitch
+                            label="Strange Controller"
+                            description="Enable SC during fishing."
+                            checked={config.fishing_sc || false}
+                            onChange={(val) => updateConfig("fishing_sc", val)}
+                        />
+                        <ToggleSwitch
+                            label="Biome Selector"
+                            description="Enable BS during fishing."
+                            checked={config.fishing_bs || false}
+                            onChange={(val) => updateConfig("fishing_bs", val)}
+                        />
+
+                        <div style={{ marginTop: "10px" }}>
+                            <label style={{ marginBottom: "8px", display: "block", fontFamily: '"Sarpanch", sans-serif', textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.05em", color: "var(--text-secondary)" }}>
+                                Do NOT use BR/SC/BS during these biomes:
+                            </label>
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+                                {["WINDY", "RAINY", "SNOWY", "SAND STORM", "HELL", "STARFALL", "CORRUPTION", "NULL", "AURORA", "HEAVEN", "EGGLAND", "SINGULARITY"].map((biome) => {
+                                    const selected = (config.fishing_disabled_biomes_br_sc || []).includes(biome);
+                                    const biomeColors: Record<string, string> = { "WINDY": "#F2F6FF", "RAINY": "#027cbd", "SNOWY": "#Dceff9", "SAND STORM": "#8F7057", "HELL": "#ff4719", "STARFALL": "#011ab7", "CORRUPTION": "#6d32a8", "NULL": "#838383", "AURORA": "#0047ab", "HEAVEN": "#FFE8A0", "EGGLAND": "#d4fc8d", "SINGULARITY": "#cf4023" };
+                                    const color = biomeColors[biome] || "#ffffff";
+                                    const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
+                                    return (
+                                        <button
+                                            key={biome}
+                                            onClick={() => {
+                                                const cur = config.fishing_disabled_biomes_br_sc || [];
+                                                updateConfig("fishing_disabled_biomes_br_sc",
+                                                    selected ? cur.filter((x: string) => x !== biome) : [...cur, biome]);
+                                            }}
+                                            className="btn btn-secondary"
+                                            style={{
+                                                border: `1px solid ${selected ? color : `rgba(${r},${g},${b},0.15)`}`,
+                                                background: selected ? `rgba(${r},${g},${b},0.15)` : "rgba(0,0,0,0.3)",
+                                                color: selected ? color : `rgba(${r},${g},${b},0.5)`,
+                                            }}
+                                        >
+                                            {biome}
+                                        </button>
+                                    );
+                                })}
+                            </div>
                         </div>
-                    </div>
+                    </>
                 )}
 
                 {fishingMode && (

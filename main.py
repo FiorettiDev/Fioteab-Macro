@@ -20,8 +20,8 @@ os.environ["COTEAB_MACRO_VERSION"] = current_version
 DEBUG_TESTING_ENABLED = False
 UPDATE_LATEST_RELEASE_API_URL = "https://api.github.com/repos/FiorettiDev/Fioteab-Macro/releases/latest"
 os.environ["COTEAB_UPDATE_API_URL"] = UPDATE_LATEST_RELEASE_API_URL
-# Auto-update enabled for the Fioteab repo releases.
-UPDATES_DISABLED = False
+# TEMP: Auto-update is DISABLED.
+UPDATES_DISABLED = True
 if UPDATES_DISABLED:
     os.environ["COTEAB_UPDATES_DISABLED"] = "1"
 os.environ["WEBKIT_DISABLE_COMPOSITING_MODE"] = "1"
@@ -1297,6 +1297,69 @@ class Api:
                 "Enable PS reconnect in Misc so it can recover automatically."
             )
 
+    def _run_fishing_br_sc_bs_queue(self):
+        t = self._tracker
+        if not t or not self._is_fishing_mode_enabled():
+            return False
+        cfg = getattr(t, "config", {})
+        if not cfg.get("fishing_use_br_sc_bs", False):
+            return False
+        if getattr(t, "_br_sc_running", False) or getattr(t, "_mt_running", False):
+            return False
+        fishing_only = bool(cfg.get("fishing_br_sc_bs_fishing_only", False))
+        if fishing_only:
+            enabled = {
+                "br": bool(cfg.get("fishing_br", False)),
+                "sc": bool(cfg.get("fishing_sc", False)),
+                "bs": bool(cfg.get("fishing_bs", False)),
+            }
+            disabled_biomes = cfg.get("fishing_disabled_biomes_br_sc", []) or []
+        else:
+            enabled = {
+                "br": bool(cfg.get("biome_randomizer", False)),
+                "sc": bool(cfg.get("strange_controller", False)),
+                "bs": bool(cfg.get("biome_selector", False)),
+            }
+            disabled_biomes = cfg.get("disabled_biomes_br_sc", []) or []
+        if getattr(t, "current_biome", None) in disabled_biomes:
+            return False
+        if not any(enabled.values()):
+            return False
+
+        orig_cfg = t.config
+        if fishing_only:
+            cfg2 = dict(orig_cfg)
+            cfg2["disabled_biomes_br_sc"] = disabled_biomes
+            t.config = cfg2
+        ran = False
+        try:
+            t._fishing_br_sc_override = True
+            try:
+                def _run_one(name, is_enabled, interval_var, last_attr):
+                    if not is_enabled:
+                        return False
+                    try:
+                        interval = float(getattr(t, interval_var).get())
+                    except Exception:
+                        interval = 30.0
+                    if (datetime.now() - getattr(t, last_attr, datetime.min)) < timedelta(minutes=interval):
+                        return False
+                    t._use_br_sc_impl(name)
+                    setattr(t, last_attr, datetime.now())
+                    return True
+
+                if _run_one("biome randomizer", enabled["br"], "br_duration_var", "last_br_time"):
+                    ran = True
+                if _run_one("strange controller", enabled["sc"], "sc_duration_var", "last_sc_time"):
+                    ran = True
+                if _run_one("Biome Selector", enabled["bs"], "biome_selector_duration_var", "last_biome_selector_time"):
+                    ran = True
+            finally:
+                t._fishing_br_sc_override = False
+        finally:
+            t.config = orig_cfg
+        return ran
+
     def _run_fishing_br_sc_sequence(self):
         if not self._tracker: return False
         t = self._tracker
@@ -1480,6 +1543,7 @@ class Api:
                         run_quest_board_cb=lambda: self._tracker._run_quest_board_from_fishing() if self._tracker.config.get("fishing_quest_board", False) else None,
                         run_memory_match_cb=lambda: self._tracker._run_memory_match_from_fishing() if self._tracker.config.get("fishing_memory_match", False) else None,
                         run_daily_quest_cb=lambda: self._tracker._run_daily_quest_from_fishing(),
+                        run_br_sc_bs_queue_cb=lambda: self._run_fishing_br_sc_bs_queue(),
                     )
                 except Exception as e:
                     print(f"Fishing worker failed: {e}")
