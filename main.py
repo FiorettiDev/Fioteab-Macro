@@ -14,7 +14,7 @@ import sys
 
 # i added this so we can easily change macro version upon releases without having to change multiple back-end & front-end behaviours
 # for future people that is reading the open source code, hello :p
-current_version = "v2.2.2-hotfix1"
+current_version = "v2.2.3"
 os.environ["COTEAB_MACRO_VERSION"] = current_version
 # Toggle: show the "Debug Testing" tab.
 DEBUG_TESTING_ENABLED = False
