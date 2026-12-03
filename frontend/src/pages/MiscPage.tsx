@@ -270,7 +270,7 @@ export default function MiscPage() {
                 {(config.biome_randomizer || config.strange_controller || config.biome_selector) && (
                     <div style={{ marginTop: "12px", marginBottom: "16px", padding: "10px", background: "rgba(0,0,0,0.25)", borderRadius: "6px", border: "1px solid rgba(255,255,255,0.03)" }}>
                         <label style={{ marginBottom: "8px", display: "block", fontFamily: '"Sarpanch", sans-serif', textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.05em", color: "var(--text-secondary)" }}>
-                            Do NOT use BR/SC during these biomes:
+                            Do NOT use BR/SC/BS during these biomes:
                         </label>
                         <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
                             {["WINDY", "RAINY", "SNOWY", "SAND STORM", "HELL", "STARFALL", "CORRUPTION", "NULL", "AURORA", "HEAVEN", "EGGLAND", "SINGULARITY"].map(biome => {

@@ -1393,7 +1393,7 @@ class DetectionMixin:
         except ValueError:
             sc_cooldown = timedelta(minutes=20)
 
-        if self.sc_var.get() and datetime.now() - self.last_sc_time >= sc_cooldown and not getattr(self,
+        if self.sc_var.get() and not self.is_fishing_mode_enabled() and datetime.now() - self.last_sc_time >= sc_cooldown and not getattr(self,
                                                                                                     '_br_sc_running',
                                                                                                     False) and not getattr(self, '_portable_crack_running', False) and not getattr(
                         self, '_mt_running', False) and not getattr(self, '_remote_running', False) and not getattr(
@@ -1407,7 +1407,7 @@ class DetectionMixin:
         except ValueError:
             br_cooldown = timedelta(minutes=35)
 
-        if self.br_var.get() and datetime.now() - self.last_br_time >= br_cooldown and not getattr(self,
+        if self.br_var.get() and not self.is_fishing_mode_enabled() and datetime.now() - self.last_br_time >= br_cooldown and not getattr(self,
                                                                                                     '_br_sc_running',
                                                                                                     False) and not getattr(self, '_portable_crack_running', False) and not getattr(
                         self, '_mt_running', False) and not getattr(self, '_remote_running', False) and not getattr(
@@ -1421,7 +1421,7 @@ class DetectionMixin:
         except ValueError:
             biome_selector_cooldown = timedelta(minutes=61)
 
-        if self.biome_selector_var.get() and datetime.now() - getattr(self, 'last_biome_selector_time', datetime.min) >= biome_selector_cooldown and not getattr(self, '_br_sc_running', False) and not getattr(self, '_portable_crack_running', False) and not getattr(self, '_mt_running', False) and not getattr(self, '_remote_running', False) and not getattr(self, '_egg_collecting', False) and not getattr(self, 'auto_pop_state', False) and datetime.now() >= getattr(self, '_cancel_next_actions_until', datetime.min) and not (self.config.get("enable_idle_mode", False)):
+        if self.biome_selector_var.get() and not self.is_fishing_mode_enabled() and datetime.now() - getattr(self, 'last_biome_selector_time', datetime.min) >= biome_selector_cooldown and not getattr(self, '_br_sc_running', False) and not getattr(self, '_portable_crack_running', False) and not getattr(self, '_mt_running', False) and not getattr(self, '_remote_running', False) and not getattr(self, '_egg_collecting', False) and not getattr(self, 'auto_pop_state', False) and datetime.now() >= getattr(self, '_cancel_next_actions_until', datetime.min) and not (self.config.get("enable_idle_mode", False)):
             self.use_br_sc("Biome Selector")
             self.last_biome_selector_time = datetime.now()
 
