@@ -1,3 +1,10 @@
+# v2.3.2
+- Reworked Auto BR/SC/BS during fishing; it now uses the actual set timers and triggers in between instead of every x fish.
+- Added a fishing-specific "Change settings for fishing only" switch with separate biome exclusions and settings.
+- Removed the old "BR/SC every x fishes" switch and functionality.
+- Renamed "DO NOT USE BR/SC DURING THESE BIOMES" to "DO NOT USE BR/SC/BS DURING THESE BIOMES".
+- Standalone BR/SC/BS triggers are now disabled during fishing.
+
 # v2.3.1
 - Added toggleable merchants to fishing auto merchant.
 
