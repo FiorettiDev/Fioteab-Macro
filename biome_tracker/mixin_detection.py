@@ -9,7 +9,7 @@ class DetectionMixin:
         return []
 
     def load_biome_data(self):
-        url = "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/assets/biomes_data.json"
+        url = "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomes_data.json"
         eventUrl = "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/assets/active_events.json"
 
         default_biome_data = {
