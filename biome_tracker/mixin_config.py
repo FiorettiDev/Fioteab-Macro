@@ -371,7 +371,7 @@ class ConfigMixin:
                 "claim_quest_button": [ 618, 751 ],
                 "collections_button": [ 33, 443 ],
                 "custom_biome_overrides": {
-                    "AURORA": { "color": "0x0047ab", "thumbnail_url": "https://raw.githubusercontent.com/vexthecoder/OysterDetector/main/assets/aurora.png" },
+                    "AURORA": { "color": "0x0047ab", "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/event/aurora_biome.png" },
                     "CORRUPTION": { "color": "0x6d32a8", "thumbnail_url": "https://maxstellar.github.io/biome_thumb/CORRUPTION.png" },
                     "CYBERSPACE": { "color": "0x0A1A3D", "thumbnail_url": "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/images/CYBERSPACE.png" },
                     "DREAMSPACE": { "color": "0xea9dda", "thumbnail_url": "http://github.com/xVapure/Noteab-Macro/blob/main/images/Screenshot_2026-01-03_021107.png?raw=true" },
@@ -384,7 +384,7 @@ class ConfigMixin:
                     "RAINY": { "color": "0x027cbd", "thumbnail_url": "https://maxstellar.github.io/biome_thumb/RAINY.png" },
                     "SAND STORM": { "color": "0x8F7057", "thumbnail_url": "https://maxstellar.github.io/biome_thumb/SAND%20STORM.png" },
                     "SINGULARITY": { "color": "0xcf4023", "thumbnail_url": "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/images/SINGULARITY.png" },
-                    "BLAZING SUN": { "color": "0xFF8C00", "thumbnail_url": "https://raw.githubusercontent.com/vexsyx/OysterDetector/refs/heads/main/assets/blazing%20sun.png" },
+                    "BLAZING SUN": { "color": "0xFF8C00", "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/event/blazingsun_biome.png" },
                     "SNOWY": { "color": "0xDceff9", "thumbnail_url": "https://maxstellar.github.io/biome_thumb/SNOWY.png" },
                     "STARFALL": { "color": "0x011ab7", "thumbnail_url": "https://maxstellar.github.io/biome_thumb/STARFALL.png" },
                     "WINDY": { "color": "0xF2F6FF", "thumbnail_url": "https://maxstellar.github.io/biome_thumb/WINDY.png" }

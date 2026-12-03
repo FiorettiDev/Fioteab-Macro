@@ -19,7 +19,7 @@ class ActionsMixin:
             except Exception:
                 source_paths = None
 
-            base_url = "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/paths/"
+            base_url = "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/paths/"
             for filename in ["obby.json", "eden.json", "egg_route1.json", "egg_route2.json", "egg_route3.json"]:
                 file_path = os.path.join(paths_folder, filename)
                 if not os.path.exists(file_path):

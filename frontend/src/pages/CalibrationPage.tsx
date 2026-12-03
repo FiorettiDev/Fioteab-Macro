@@ -713,7 +713,7 @@ export default function CalibrationPage() {
     };
 
     useEffect(() => {
-        fetch("https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/assets/macro_calibs_preset.json")
+        fetch("https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/macro_calibs_preset.json")
             .then(res => res.json())
             .then(data => {
                 const fetched = (data && Array.isArray(data.presets)) ? data.presets : [];

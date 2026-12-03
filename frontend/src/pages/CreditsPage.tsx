@@ -10,7 +10,7 @@ export default function CreditsPage() {
             <div className="card">
                 <div style={{ display: "flex", justifyContent: "center", marginBottom: "16px" }}>
                     <img
-                        src="https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/images/devteam.png"
+                        src="https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/images/devteam.png"
                         alt="Dev Team"
                         style={{
                             width: "300px",

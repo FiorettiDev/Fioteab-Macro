@@ -10,7 +10,7 @@ class DetectionMixin:
 
     def load_biome_data(self):
         url = "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomes_data.json"
-        eventUrl = "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/assets/active_events.json"
+        eventUrl = "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/active_events.json"
 
         default_biome_data = {
             "NORMAL": {
@@ -67,7 +67,7 @@ class DetectionMixin:
             }, 
             "BLAZING SUN": {
                 "color": "0xffb300",
-                "thumbnail_url": "https://raw.githubusercontent.com/vexsyx/OysterDetector/refs/heads/main/assets/blazing%20sun.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/event/blazingsun_biome.png"
             },
         }
 
@@ -203,7 +203,7 @@ class DetectionMixin:
             self.error_logging(e, "Error in take_aura_screenshot_now")
 
     def open_customize_biome_embed(self):
-        event_url = "https://raw.githubusercontent.com/xVapure/Noteab-Macro/main/active_events.json"
+        event_url = "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/active_events.json"
         try:
             r = requests.get(event_url, timeout=5)
             r.raise_for_status()
@@ -754,7 +754,7 @@ class DetectionMixin:
             return lines
 
     def load_auras_json(self):
-        url = "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/assets/auras.json"
+        url = "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/auras.json"
         try:
             r = requests.get(url, timeout=1)
             r.raise_for_status()

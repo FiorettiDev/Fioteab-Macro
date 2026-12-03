@@ -162,7 +162,7 @@ def get_frontend_entry():
             except Exception as e:
                 print(f"Error reading local index.html: {e}")
 
-    frontend_url = "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/assets/index.html"
+    frontend_url = "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/index.html"
     try:
         from biome_tracker.config import APPDATA_BASE
         appdata_dist = os.path.join(str(APPDATA_BASE), "dist")

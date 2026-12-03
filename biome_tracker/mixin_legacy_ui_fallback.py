@@ -373,7 +373,7 @@ class GuiMixin:
         hall.pack(fill='both', expand=True, padx=5, pady=5)
         txt = ttk.Text(hall, height=14, wrap="word")
         txt.pack(fill="both", expand=True, padx=8, pady=8)
-        url = "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/assets/appreciation_list.txt"
+        url = "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/appreciation_list.txt"
         try:
             r = requests.get(url, timeout=10)
             r.raise_for_status()
@@ -459,7 +459,7 @@ class GuiMixin:
         update_label.pack(side="top", fill="x", anchor="w", padx=5)
 
         def _open_releases(_=None):
-            webbrowser.open_new("https://github.com/xVapure/Noteab-Macro/releases/latest")
+            webbrowser.open_new("https://github.com/FiorettiDev/Fioteab-Macro/releases/latest")
 
         def _check_latest():
             current_version = current_ver
@@ -1072,7 +1072,7 @@ class GuiMixin:
 
         dev_vap = ttk.Label(devs_frame, text='(Original Coteab) - Vapure/"@criticize."', foreground="#03cafc", cursor="hand2")
         dev_vap.grid(row=1, column=1, sticky='w')
-        dev_vap.bind("<Button-1>", lambda e: webbrowser.open_new("https://github.com/xVapure"))
+        dev_vap.bind("<Button-1>", lambda e: webbrowser.open_new("https://github.com/FiorettiDev"))
 
         dev_max = ttk.Label(devs_frame, text='(Original Coteab) - Maxstellar', foreground="#03cafc", cursor="hand2")
         dev_max.grid(row=2, column=1, sticky='w')
