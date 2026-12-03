@@ -917,7 +917,7 @@ class DetectionMixin:
                             
                             self.biome_data[biome] = {
                                 "color": "0xffffff",
-                                "thumbnail_url": "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/images/biome_placeholder.png"
+                                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/images/biome_placeholder.png"
                             }
                             
                         # Set "Message" default for event biome whenever sol dev added to da game 
