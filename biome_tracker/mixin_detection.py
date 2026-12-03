@@ -19,51 +19,51 @@ class DetectionMixin:
             },
             "EGGLAND": {
                 "color": "0xd4fc8d",
-                "thumbnail_url": "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/images/EGGLAND.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/event/eggland_biome.png"
             },  
             "WINDY": {
                 "color": "0x9ae5ff",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/WINDY.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/common/windy_biome.png"
             },
             "RAINY": {
                 "color": "0x027cbd",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/RAINY.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/common/rainy_biome.png"
             },
             "SNOWY": {
                 "color": "0xDceff9",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/SNOWY.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/common/snowy_biome.png"
             },
             "SAND STORM": {
                 "color": "0x8F7057",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/SAND%20STORM.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/common/sandstorm_biome.png"
             },
             "HELL": {
                 "color": "0xff4719",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/HELL.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/common/hell_biome.png"
             },
             "STARFALL": {
                 "color": "0x011ab7",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/STARFALL.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/common/starfall_biome.png"
             },
             "CORRUPTION": {
                 "color": "0x6d32a8",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/CORRUPTION.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/common/corruption_biome.png"
             },
             "NULL": {
                 "color": "0x838383",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/NULL.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/common/null_biome.png"
             },
             "GLITCHED": {
                 "color": "0xbfff00",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/GLITCHED.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/rare/glitched_biome.png"
             },
             "DREAMSPACE": {
                 "color": "0xea9dda",
-                "thumbnail_url": "https://maxstellar.github.io/biome_thumb/DREAMSPACE.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/rare/dreamspace_biome.png"
             },
             "CYBERSPACE": {
                 "color": "0x0A1A3D",
-                "thumbnail_url": "https://raw.githubusercontent.com/xVapure/Noteab-Macro/refs/heads/main/images/CYBERSPACE.png"
+                "thumbnail_url": "https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/biomeicons/rare/cyberspace_biome.png"
             }, 
             "BLAZING SUN": {
                 "color": "0xffb300",
