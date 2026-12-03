@@ -1,4 +1,4 @@
-# Fioteab Macro notice.
+﻿# Fioteab Macro notice.
 ## I. Introduction
 1) New developer again??!?
 - Hello yalls, I'm Fio. Coteab stopped development and I decided to make a fork to make some updates and add some features. Dont expect the best D:
@@ -7,11 +7,14 @@
 - Full disclosure. This fork has been made with the help of AI. If you don't agree with that, that's fully understandable. Therefor I also won't take any donations myself.
 2) The project.
 - This project is a fork of the original [Noteab's Biome Macro](https://github.com/NotWindyZ/Noteab-Macro/) and [Coteab Macro](https://github.com/xVapure/Noteab-Macro).
-- Abides by the [GPL 3.0 license](https://github.com/FiorettiDev/Fioteab-Macro/blob/main/LICENSE.txt).
-## II. About Coteab Macro
-1) What does Coteab Macro offer?
-- Merchant detection using OCR detection
-- Auto purchase from merchants.
+- Abides by the [Apache 2.0 license](https://github.com/NotWindyZ/Noteab-Macro/blob/main/LICENSE).
+## II. About Fioteab Macro
+1) What does Fioteab Macro offer?
+- Merchant detection using OCR and log detection
+- Auto purchase from merchants.  
+- Auto fishing and fish selling
+- Auto Memory Match
+- Auto Quest Board
 - Biome detections, 99.99% accurate most of the time using logs reading method.
 - Aura detections, again, 99.99% accurate most of the time using logs reading method.
 - Webhooks for notification to your Discord server!!
