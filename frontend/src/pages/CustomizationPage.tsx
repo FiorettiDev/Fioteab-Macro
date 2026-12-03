@@ -136,6 +136,27 @@ export default function CustomizationPage() {
     };
     const formattedDate = now.toLocaleDateString('en-US', timeOptions);
 
+    const resetCustomizations = async () => {
+        if (!config) return;
+        let defaultData: Record<string, any> = {};
+        try {
+            if (window.pywebview?.api?.get_full_biome_data) {
+                defaultData = await window.pywebview.api.get_full_biome_data();
+            }
+        } catch (e) {
+            /* ignore */
+        }
+        const reset = {
+            ...config,
+            custom_biome_overrides: {},
+            custom_webhook: "None",
+            custom_footer: "Noteab Macro • Player Logger",
+            custom_odbot: "https://i.postimg.cc/rsXpGncL/Noteab-Biome-Tracker.png",
+        };
+        await saveConfig(reset);
+        setBiomes(defaultData);
+    };
+
     return (
         <div className="page-container fade-in" style={{ display: "flex", flexDirection: "column", height: "100%" }}>
             <div className="page-header">
@@ -340,6 +361,10 @@ export default function CustomizationPage() {
                         
                         <button className="btn btn-primary" style={{ backgroundColor: "#d97706", marginTop: "10px" }} onClick={saveBiomes}>
                             Save Configuration (reopen the macro to take effect!)
+                        </button>
+
+                        <button className="btn btn-secondary" style={{ marginTop: "10px" }} onClick={resetCustomizations}>
+                            Reset Customizations
                         </button>
                     </div>
                 </div>
