@@ -1,3 +1,7 @@
+# v2.3.3
+- **Biome Icons**: Remade and added brand new icons for ALL currently existing biomes (this took me like 6 hours I hope yall like them :D)
+- **Links**: Redirected all outside links to Fioteab
+
 # v2.3.2
 - Reworked Auto BR/SC/BS during fishing; it now uses the actual set timers and triggers in between instead of every x fish.
 - Added a fishing-specific "Change settings for fishing only" switch with separate biome exclusions and settings.
