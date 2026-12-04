@@ -17,6 +17,7 @@ dist/
 *.spec.bak
 CHANGESLOG.MD
 TEMP.md
+refsheet.md
 
 # Logs / temp
 *.log
