@@ -17,8 +17,8 @@
     },
     "bash": {
       "*": "ask",
-      "git push": "deny",
-      "*git push*": "deny",
+      "git push": "ask",
+      "*git push*": "ask",
       "git clean -fdx": "deny",
       "*git clean -fdx*": "deny",
       "*publish-public.ps1*": "deny",
