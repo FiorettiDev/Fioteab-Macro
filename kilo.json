@@ -13,7 +13,8 @@
       "**/config.json": "deny",
       "biome_tracker/beta_auth.py": "deny",
       "biome_tracker/base_support.py": "deny",
-      "biome_tracker/secret_method_to_get_free_robux.py": "deny"
+      "biome_tracker/secret_method_to_get_free_robux.py": "deny",
+      "refsheet.md": "deny"
     },
     "bash": {
       "*": "ask",
