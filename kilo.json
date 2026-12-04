@@ -1,0 +1,31 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "permission": {
+    "edit": {
+      "*": "allow",
+      ".git/**": "deny",
+      ".kilo/agent-manager.json": "deny",
+      "lib/dist/**": "deny",
+      "frontend/dist/**": "deny",
+      "dist/**": "deny",
+      "build/**": "deny",
+      "venv_build/**": "deny",
+      "**/config.json": "deny",
+      "biome_tracker/beta_auth.py": "deny",
+      "biome_tracker/base_support.py": "deny",
+      "biome_tracker/secret_method_to_get_free_robux.py": "deny"
+    },
+    "bash": {
+      "*": "ask",
+      "git push": "deny",
+      "*git push*": "deny",
+      "git clean -fdx": "deny",
+      "*git clean -fdx*": "deny",
+      "*publish-public.ps1*": "deny",
+      "*git merge main*": "deny",
+      "*git merge origin/main*": "deny",
+      "*git merge migrated*": "deny",
+      "*git merge origin/migrated*": "deny"
+    }
+  }
+}
