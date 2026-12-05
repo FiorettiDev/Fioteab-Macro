@@ -1,3 +1,6 @@
+# v2.3.4-hotfix2
+- Fixed fishing not continuing properly after Auto Memory Match ran
+
 # v2.3.4-hotfix1
 - Fixed fishing not continuing properly after BR SC or BS loop ran
 
