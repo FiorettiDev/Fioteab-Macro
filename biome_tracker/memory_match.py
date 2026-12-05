@@ -775,21 +775,23 @@ class MemoryMatchMixin:
     def _run_memory_match_from_fishing(self):
         try:
             if not self.config.get("enable_memory_match", False):
-                return
+                return False
             if getattr(self, "_memory_match_running", False):
-                return
+                return False
             try:
                 interval = float(self.config.get("memory_match_interval_min", "720"))
             except Exception:
                 interval = 720.0
             if (datetime.now() - getattr(self, "last_memory_match_time", datetime.min)) < timedelta(minutes=interval):
-                return
+                return False
             self._memory_match_running = True
             try:
                 self._run_memory_match_turn(allow_fishing=True)
                 self.last_memory_match_time = datetime.now()
+                return True
             finally:
                 self._memory_match_running = False
         except Exception as e:
             self._memory_match_running = False
             self.error_logging(e, "Error in _run_memory_match_from_fishing")
+            return False
