@@ -10,6 +10,7 @@ import win32gui, win32con, win32api
 import webbrowser
 import webview
 import os
+import re
 import sys
 
 # i added this so we can easily change macro version upon releases without having to change multiple back-end & front-end behaviours
@@ -25,6 +26,81 @@ UPDATES_DISABLED = False
 if UPDATES_DISABLED:
     os.environ["COTEAB_UPDATES_DISABLED"] = "1"
 os.environ["WEBKIT_DISABLE_COMPOSITING_MODE"] = "1"
+
+# Biome Selector drive comparison list (drive name, biome, biome color).
+BIOME_SELECTOR_DRIVES = [
+    ("Raging Gale Drive", "WINDY", "#F2F6FF"),
+    ("Chilling Frost Drive", "SNOWY", "#Dceff9"),
+    ("Abyss Curse Drive", "RAINY", "#027cbd"),
+    ("Golden Dune Drive", "SAND STORM", "#8F7057"),
+    ("Infernal Flame Drive", "HELL", "#ff4719"),
+    ("Radiant Star Drive", "STARFALL", "#011ab7"),
+    ("Angelic Hymn Drive", "HEAVEN", "#FFE8A0"),
+    ("Corrupt Ruin Drive", "CORRUPTION", "#6d32a8"),
+    ("Unknown Void Drive", "NULL", "#838383"),
+]
+
+# Calibration key -> feature flag(s) that make it required.
+# None = always required (core). A string/list = required only when that toggle is on.
+# Keys must match CALIBRATION_GROUPS in CalibrationPage.tsx.
+CALIBRATION_REQUIREMENTS = {
+    # Movements (core)
+    "collections_button": None, "exit_collections_button": None,
+    "chat_hover_pos": None, "chat_tab_ocr_pos": None, "chat_close_button": None, "chat_box_ocr_pos": None,
+    # Quest claim
+    "quest_menu": "auto_claim_daily_quests", "quest1_button": "auto_claim_daily_quests",
+    "quest2_button": "auto_claim_daily_quests", "quest3_button": "auto_claim_daily_quests",
+    "claim_quest_button": "auto_claim_daily_quests", "quest_reroll_button": "auto_claim_daily_quests",
+    # Daily rewards
+    "daily_reward_claim_button": "claim_daily_rewards", "daily_reward_close_button": "claim_daily_rewards",
+    # Merchant
+    "merchant_open_button": "merchant_teleporter", "merchant_dialogue_box": "merchant_teleporter",
+    "purchase_amount_button": "merchant_teleporter", "purchase_button": "merchant_teleporter",
+    "autobuy_set_to_max_button": "merchant_teleporter",
+    "first_item_merchant_slot_pos": "merchant_teleporter", "second_item_merchant_slot_pos": "merchant_teleporter",
+    "third_item_merchant_slot_pos": "merchant_teleporter", "fourth_item_merchant_slot_pos": "merchant_teleporter",
+    "fifth_item_merchant_slot_pos": "merchant_teleporter", "merchant_close_button": "merchant_teleporter",
+    "merchant_name_ocr_pos": "merchant_teleporter", "item_name_ocr_pos": "merchant_teleporter",
+    # Buff (glitched)
+    "glitched_menu_button": "enable_buff_glitched", "glitched_settings_button": "enable_buff_glitched",
+    "glitched_buff_enable_button": "enable_buff_glitched",
+    # Aura
+    "aura_menu": "enable_aura_detection", "aura_search_bar": "enable_aura_detection",
+    "first_aura_slot_pos": "enable_aura_detection", "equip_aura_button": "enable_aura_detection",
+    # Inventory (core)
+    "inventory_menu": None, "items_tab": None, "search_bar": None,
+    "first_item_inventory_slot_pos": None, "amount_box": None, "use_button": None,
+    "inventory_close_button": None, "reconnect_start_button": None, "first_item_slot_ocr_pos": None,
+    # Biome selector
+    "biome_selector_drive_ocr_region": "biome_selector", "biome_selector_close_button": "biome_selector",
+    "biome_selector_confirm_button": "biome_selector",
+    # Potion crafting
+    "potion_items_tab": "enable_potion_crafting", "potion_search_bar": "enable_potion_crafting",
+    "potion_first_potion_slot_pos": "enable_potion_crafting", "potion_recipe_button": "enable_potion_crafting",
+    "potion_auto_add_button": "enable_potion_crafting",
+    # Jake's workshop (auto craft drive)
+    "jake_open_button": ["auto_craft_drive", "fishing_auto_craft_drive"],
+    "jake_item_tab": ["auto_craft_drive", "fishing_auto_craft_drive"],
+    "jake_search_bar": ["auto_craft_drive", "fishing_auto_craft_drive"],
+    "jake_first_item": ["auto_craft_drive", "fishing_auto_craft_drive"],
+    "jake_ingredient_amount_field": ["auto_craft_drive", "fishing_auto_craft_drive"],
+    "jake_ingredient_add_button": ["auto_craft_drive", "fishing_auto_craft_drive"],
+    "jake_craft_button": ["auto_craft_drive", "fishing_auto_craft_drive"],
+    "jake_exit_button": ["auto_craft_drive", "fishing_auto_craft_drive"],
+    # Fishing
+    "fishing_bar_region": "fishing_mode", "fishing_detect_pixel": "fishing_mode",
+    "fishing_click_position": "fishing_mode", "fishing_midbar_sample_pos": "fishing_mode",
+    "fishing_close_button_pos": "fishing_mode", "fishing_flarg_dialogue_box": "fishing_mode",
+    "fishing_shop_open_button": "fishing_mode", "fishing_shop_sell_tab": "fishing_mode",
+    "fishing_shop_close_button": "fishing_mode", "fishing_shop_first_fish": "fishing_mode",
+    "fishing_shop_sell_all_button": "fishing_mode", "fishing_confirm_sell_all_button": "fishing_mode",
+    "fishing_bugged_ui_pos": "fishing_mode",
+    # Quest board
+    "quest_next_button": "enable_quest_board", "quest_claim_button": "enable_quest_board",
+    "quest_dismiss_button": "enable_quest_board", "quest_exit_button": "enable_quest_board",
+    "quest_ocr_pos": "enable_quest_board",
+}
+
 import time
 import psutil
 from datetime import datetime, timedelta
@@ -37,7 +113,6 @@ import random
 from pathlib import Path
 from biome_tracker.config import APPDATA_BASE
 import keyboard
-from tkinter import filedialog as FileDialog
 ORIGINAL_ABS_FILE = os.path.abspath(__file__)
 os.environ['WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS'] = '--disable-gpu'
 debug_mode = False # This mode should only be used by people who knows what they're doing.
@@ -277,6 +352,7 @@ class Api:
         # rare biome pop up confirmation
         self._biome_confirm_evt = threading.Event()
         self._biome_confirm_result = None
+        self._ocr_debug_result = None
         self.emergency_port = None
 
     def config_snapshot(self, config):
@@ -356,6 +432,132 @@ class Api:
         if self._tracker and isinstance(getattr(self._tracker, "biome_data", None), dict):
             return self._tracker.biome_data
         return {}
+
+    def get_ocr_debug_data(self):
+        return self._ocr_debug_result or {}
+
+    def debug_biome_selector_ocr(self, drive_text):
+        if not self._tracker:
+            return {"success": False, "error": "Tracker not ready"}
+        try:
+            drive_text = str(drive_text or "").strip()
+            if not drive_text:
+                return {"success": False, "error": "Enter a drive name to test"}
+            region = self._tracker.config.get("biome_selector_drive_ocr_region", [0, 0, 0, 0])
+            try:
+                region_ok = len(region) >= 4 and int(region[2]) > 0 and int(region[3]) > 0
+            except Exception:
+                region_ok = False
+            if not region_ok:
+                return {"success": False, "error": "Biome Selector Drive OCR Region is not calibrated"}
+
+            import base64
+            import io
+            import pyautogui
+
+            screen_w, screen_h = pyautogui.size()
+            image = pyautogui.screenshot().convert("RGB")
+            try:
+                self._tracker.append_log(
+                    f"[BiomeSelector] Debug OCR start drive='{drive_text}' region={region} screen={screen_w}x{screen_h}"
+                )
+            except Exception:
+                pass
+            click_point = self._tracker._find_drive_location(drive_text, region)
+
+            buf = io.BytesIO()
+            image.save(buf, format="PNG")
+            image_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+            self._ocr_debug_result = {
+                "mode": "single",
+                "image": "data:image/png;base64," + image_b64,
+                "region": [int(region[0]), int(region[1]), int(region[2]), int(region[3])],
+                "click": [int(click_point[0]), int(click_point[1])] if click_point else None,
+                "found": bool(click_point),
+                "drive": drive_text,
+                "screen": [int(screen_w), int(screen_h)],
+            }
+            self._open_ocr_debug_window()
+            return {"success": True}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+    def debug_biome_selector_ocr_all(self):
+        if not self._tracker:
+            return {"success": False, "error": "Tracker not ready"}
+        try:
+            region = self._tracker.config.get("biome_selector_drive_ocr_region", [0, 0, 0, 0])
+            try:
+                region_ok = len(region) >= 4 and int(region[2]) > 0 and int(region[3]) > 0
+            except Exception:
+                region_ok = False
+            if not region_ok:
+                return {"success": False, "error": "Biome Selector Drive OCR Region is not calibrated"}
+
+            import base64
+            import io
+            import pyautogui
+
+            screen_w, screen_h = pyautogui.size()
+            image = pyautogui.screenshot().convert("RGB")
+            try:
+                self._tracker.append_log(
+                    f"[BiomeSelector] Debug OCR (all) region={region} screen={screen_w}x{screen_h}"
+                )
+            except Exception:
+                pass
+
+            boxes = self._tracker._recognize_ocr_with_boxes(region)
+            drives = []
+            for drive_name, biome, color in BIOME_SELECTOR_DRIVES:
+                click_point = self._tracker._match_drive_in_boxes(drive_name, boxes)
+                drives.append({
+                    "drive": drive_name,
+                    "biome": biome,
+                    "color": color,
+                    "click": [int(click_point[0]), int(click_point[1])] if click_point else None,
+                    "found": bool(click_point),
+                })
+
+            buf = io.BytesIO()
+            image.save(buf, format="PNG")
+            image_b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+
+            self._ocr_debug_result = {
+                "mode": "all",
+                "image": "data:image/png;base64," + image_b64,
+                "region": [int(region[0]), int(region[1]), int(region[2]), int(region[3])],
+                "screen": [int(screen_w), int(screen_h)],
+                "drives": drives,
+            }
+            self._open_ocr_debug_window()
+            return {"success": True}
+        except Exception as e:
+            return {"success": False, "error": str(e)}
+
+    def _open_ocr_debug_window(self):
+        try:
+            fe = get_frontend_entry()
+            win_kwargs = {
+                "title": "Biome Selector OCR Debug",
+                "js_api": self,
+                "width": 1280,
+                "height": 800,
+                "resizable": True,
+            }
+            # Load via inline html + injected window type (file:// URLs with a query
+            # string fail to navigate in WebView2). Mirrors _open_recorder.
+            if fe and "html" in fe:
+                injected_script = "<script>window.__INJECTED_WINDOW_TYPE__ = 'ocr_debug';</script>"
+                win_kwargs["html"] = fe["html"].replace("<head>", f"<head>{injected_script}", 1)
+            else:
+                base = fe["url"] if fe else "http://localhost:5173"
+                sep = "&" if "?" in base else "?"
+                win_kwargs["url"] = f"{base}{sep}window=ocr_debug"
+            webview.create_window(**win_kwargs)
+        except Exception as e:
+            print(f"[OcrDebug] Failed to create window: {e}")
 
     def test_quest_board_webhook(self):
         if not self._tracker:
@@ -452,6 +654,12 @@ class Api:
                     speed_multiplier_override=mult,
                     sleep_fn=lambda s: time.sleep(max(0.0, float(s))),
                 )
+            elif key == "craftdrive":
+                ok = t._craft_drive_walk(
+                    allow_fishing=True,
+                    speed_multiplier_override=mult,
+                    sleep_fn=lambda s: time.sleep(max(0.0, float(s))),
+                )
             elif key == "memory":
                 ok = t._mm_walk_to_stand(
                     allow_fishing=True,
@@ -532,6 +740,8 @@ class Api:
         if not t:
             return {"success": False, "error": "Tracker not ready"}
         overrides = overrides or {}
+        force_craft = bool(overrides.pop("_force_craft", False))
+        auto_craft_opt = overrides.pop("_auto_craft", None)
         if getattr(t, "_mm_test_running", False):
             return {"success": False, "error": "a module test is already running"}
         orig = t.config
@@ -589,6 +799,16 @@ class Api:
                     t.config.get("memory_skip", []) or [],
                 )
                 return {"success": True, "result": got, "stats": getattr(t, "_mm_last_stats", None)}
+            elif module_key == "biome_selector":
+                drive = overrides.get("biome_selector_drive") or t.config.get("biome_selector_drive", "Raging Gale Drive")
+                t.append_log(f"[ModuleTest] biome selector drive='{drive}' force_craft={force_craft}")
+                t._use_br_sc_impl(
+                    "Biome Selector",
+                    debug=True,
+                    force_craft=force_craft,
+                    auto_craft_override=auto_craft_opt,
+                )
+                return {"success": True, "drive": drive}
             return {"success": False, "error": f"Unknown module: {module_key}"}
         except Exception as e:
             return {"success": False, "error": str(e)}
@@ -697,21 +917,90 @@ class Api:
         threading.Thread(target=lambda: (time.sleep(0.5), os._exit(0)), daemon=True).start()
         return True
 
+    def _unset_calibrations(self):
+        cfg = self._tracker.config if self._tracker and isinstance(getattr(self._tracker, "config", None), dict) else {}
+        unset = []
+        for key, flags in CALIBRATION_REQUIREMENTS.items():
+            val = cfg.get(key)
+            is_unset = not isinstance(val, (list, tuple)) or len(val) == 0
+            if not is_unset:
+                try:
+                    is_unset = all(int(x) == 0 for x in val)
+                except Exception:
+                    is_unset = False
+            if not is_unset:
+                continue
+            # Only require this calibration when its enabling module is on.
+            if flags is None:
+                required = True
+            elif isinstance(flags, str):
+                required = bool(cfg.get(flags, False))
+            else:
+                required = any(bool(cfg.get(f, False)) for f in flags)
+            if required:
+                unset.append(key)
+        return unset
+
+    def _show_unset_calibration_popup(self):
+        msg = "There are unset calibrations, please set all missing calibrations in the Macro Calibrations tab."
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(0, msg, "Fioteab Macro", 0x10)
+        except Exception:
+            try:
+                self._safe_eval_js("alert(" + json.dumps(msg) + ")")
+            except Exception:
+                pass
+
+    def _cleanup_old_logs(self):
+        try:
+            log_path = os.path.join(os.getcwd(), "macro_logs.txt")
+            if not os.path.exists(log_path):
+                return
+            with open(log_path, "r", encoding="utf-8", errors="ignore") as handle:
+                lines = handle.readlines()
+            cutoff = datetime.now() - timedelta(days=30)
+            keep_index = 0
+            for i, line in enumerate(lines):
+                m = re.search(r"\[(\d{2})/(\d{2})/(\d{2})\s+(\d{2}):(\d{2}):(\d{2})\]", line)
+                if not m:
+                    continue
+                try:
+                    day, mon, yr, hh, mm, ss = (int(x) for x in m.groups())
+                    stamp = datetime(2000 + yr, mon, day, hh, mm, ss)
+                except Exception:
+                    continue
+                if stamp <= cutoff:
+                    keep_index = i
+            if keep_index > 0:
+                with open(log_path, "w", encoding="utf-8") as handle:
+                    handle.writelines(lines[keep_index:])
+        except Exception as e:
+            try:
+                self.append_log(f"[LogCleanup] Failed: {e}")
+            except Exception:
+                pass
+
     def start_from_hotkey(self):
         if not self._tracker:
-            return
+            return {"success": False, "error": "Tracker not ready"}
         with self._start_hotkey_lock:
             if self._tracker.detection_running or self._restart_pending:
-                return
+                return {"success": True}
+            if self._unset_calibrations():
+                self._show_unset_calibration_popup()
+                return {"success": False, "error": "unset calibrations"}
+            self._cleanup_old_logs()
             if self.config_dirty:
                 self._restart_pending = True
                 if not self.restart_app(start_macro=True):
                     self._restart_pending = False
                     self.set_biome_detection(True)
                     self._emit_shortcut("START")
-                return
+                return {"success": True}
             self.set_biome_detection(True)
             self._emit_shortcut("START")
+            return {"success": True}
 
     def run_git_cmd(self, cmd_str):
         try:
@@ -757,59 +1046,6 @@ class Api:
             return {"success": False, "error": "Invalid JSON file"}
         except Exception as e:
             return {"success": False, "error": str(e)}
-    def export_calibration_data_to_downloads(self, calibration_data=None):
-        try:
-            export_data = dict(calibration_data) if isinstance(calibration_data, dict) else {}
-            if not export_data:
-                export_data = self.get_config() or {}
-
-            downloads_dir = Path(os.path.expanduser("~/Downloads"))
-            downloads_dir.mkdir(parents=True, exist_ok=True)
-            selected_dir = FileDialog.askdirectory(initialdir=str(downloads_dir), title="Select Downloads Folder")
-            if not selected_dir:
-                return {"success": False, "error": "No directory selected"}
-            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-            output_path = Path(selected_dir) / f"macro_calibrations_{timestamp}.json"
-            with open(output_path, "w", encoding="utf-8") as handle:
-                json.dump({
-                    "presets": [
-                        {
-                            "resolution": "",
-                            "scale": "",
-                            "mode": "",
-                            "calibrations": export_data,
-                        }
-                    ]
-                }, handle, indent=4)
-
-            return {"success": True, "path": str(output_path)}
-        except Exception as e:
-            return {"success": False, "error": str(e)}
-
-    def import_calibration_data_from_file(self):
-        try:
-            if not self._window:
-                return {"success": False, "error": "Window not available"}
-
-            result = self._window.create_file_dialog(
-                webview.FileDialog.OPEN, allow_multiple=False,
-                file_types=("JSON Files (*.json)",),
-            )
-            if not result:
-                return {"success": False, "error": "No file selected"}
-
-            path = result[0] if isinstance(result, (list, tuple)) else result
-            with open(path, "r", encoding="utf-8") as f:
-                imported = json.loads(f.read())
-            if not isinstance(imported, dict):
-                return {"success": False, "error": "Invalid calibration file: must be a JSON object"}
-
-            return {"success": True, "calibrations": imported}
-        except json.JSONDecodeError:
-            return {"success": False, "error": "Invalid JSON file"}
-        except Exception as e:
-            return {"success": False, "error": str(e)}
-
     def export_calibrations(self, payload: dict):
         try:
             if not self._window:
@@ -1300,12 +1536,12 @@ class Api:
     def _run_fishing_br_sc_bs_queue(self):
         t = self._tracker
         if not t or not self._is_fishing_mode_enabled():
-            return False
+            return {"ran": False, "crafted": False}
         cfg = getattr(t, "config", {})
         if not cfg.get("fishing_use_br_sc_bs", False):
-            return False
+            return {"ran": False, "crafted": False}
         if getattr(t, "_br_sc_running", False) or getattr(t, "_mt_running", False):
-            return False
+            return {"ran": False, "crafted": False}
         fishing_only = bool(cfg.get("fishing_br_sc_bs_fishing_only", False))
         if fishing_only:
             enabled = {
@@ -1322,13 +1558,14 @@ class Api:
             }
             disabled_biomes = cfg.get("disabled_biomes_br_sc", []) or []
         if getattr(t, "current_biome", None) in disabled_biomes:
-            return False
+            return {"ran": False, "crafted": False}
         if not any(enabled.values()):
-            return False
+            return {"ran": False, "crafted": False}
 
         ran = False
         try:
             t._fishing_br_sc_override = True
+            t._fishing_br_sc_crafted = False
             try:
                 def _run_one(name, is_enabled, interval_var, last_attr):
                     if not is_enabled:
@@ -1353,7 +1590,7 @@ class Api:
                 t._fishing_br_sc_override = False
         finally:
             pass
-        return ran
+        return {"ran": ran, "crafted": bool(getattr(t, "_fishing_br_sc_crafted", False))}
 
     def _run_fishing_br_sc_sequence(self):
         if not self._tracker: return False

@@ -109,7 +109,8 @@ const CALIBRATION_GROUPS: CalibrationGroup[] = [
             { key: "first_item_inventory_slot_pos", label: "First Inventory Item Slot" },
             { key: "amount_box", label: "Amount Box" },
             { key: "use_button", label: "Use Button" },
-            { key: "biome_selector_drive_button", label: "Biome Selector Drive Button" },
+            { key: "biome_selector_drive_ocr_region", label: "Biome Selector Drive OCR Region", isRegion: true },
+            { key: "biome_selector_close_button", label: "Close Biome Selector Button" },
             { key: "biome_selector_confirm_button", label: "Biome Selector Confirm Button" },
             { key: "inventory_close_button", label: "Inventory Close Button" },
             { key: "reconnect_start_button", label: "Join Button in Sol's RNG" },
@@ -118,7 +119,7 @@ const CALIBRATION_GROUPS: CalibrationGroup[] = [
     },
     {
         id: "potion",
-        label: "Potion Crafting Calibration",
+        label: "Crafting Calibration",
         color: "#0ea5e9",
         fields: [
             { key: "potion_items_tab", label: "Stella's Items Tab" },
@@ -126,6 +127,14 @@ const CALIBRATION_GROUPS: CalibrationGroup[] = [
             { key: "potion_first_potion_slot_pos", label: "First Potion Slot" },
             { key: "potion_recipe_button", label: "Open Recipe Button" },
             { key: "potion_auto_add_button", label: "Auto Add button" },
+            { key: "jake_open_button", label: "Open Jake's Workshop" },
+            { key: "jake_item_tab", label: "Jake Item Tab" },
+            { key: "jake_search_bar", label: "Jake Search Bar" },
+            { key: "jake_first_item", label: "Jake First Item" },
+            { key: "jake_ingredient_amount_field", label: "Ingredient Amount Field" },
+            { key: "jake_ingredient_add_button", label: "Ingredient Add Button" },
+            { key: "jake_craft_button", label: "Craft Button" },
+            { key: "jake_exit_button", label: "Exit Jake's Workshop" },
         ]
     },
     {
@@ -197,7 +206,7 @@ const MOUSE_ACTION_REQUIREMENTS: MouseActionRequirement[] = [
     { page: "Movements", feature: "Easter Egg Collection", calibrations: ["Movements Calibration"] },
     { page: "Movements", feature: "Easter Egg OCR Special Detection", calibrations: ["Movements Calibration"] },
 
-    { page: "Potion Craft", feature: "Potion Auto Craft / Switching", calibrations: ["Potion Crafting Calibration"] },
+        { page: "Potion Craft", feature: "Potion Auto Craft / Switching", calibrations: ["Crafting Calibration"] },
 
     { page: "Remote", feature: "Remote use item command", calibrations: ["Inventory Click Calibration"] },
 
@@ -616,7 +625,6 @@ export default function CalibrationPage() {
     const [showPresetModal, setShowPresetModal] = useState(false);
     const [pendingPreset, setPendingPreset] = useState<any>(null);
     const [presetStatus, setPresetStatus] = useState<string>("");
-    const [exportStatus, setExportStatus] = useState<string>("");
 
     const handleAutoDetectAndApply = async (isManualClick = false, availablePresets = presets) => {
         try {
@@ -651,67 +659,6 @@ export default function CalibrationPage() {
         }
     };
     
-    const exportCalibrations = async () => {
-        if (!config) return;
-
-        try {
-            const calibrationData: Record<string, any> = {};
-            CALIBRATION_GROUPS.forEach((group) => {
-                group.fields.forEach((field) => {
-                    if (Object.prototype.hasOwnProperty.call(config, field.key)) {
-                        calibrationData[field.key] = config[field.key];
-                    }
-                });
-            });
-
-            const result = await window.pywebview?.api?.export_calibration_data_to_downloads?.(calibrationData);
-            if (result?.success) {
-                setExportStatus(`Saved to ${result.path}`);
-                setTimeout(() => setExportStatus(""), 5000);
-            } else {
-                throw new Error(result?.error || "Unknown export error");
-            }
-        } catch (err) {
-            console.error("Failed to export calibrations", err);
-            setExportStatus("Failed to export calibrations");
-            setTimeout(() => setExportStatus(""), 5000);
-        }
-    };
-
-    const importCalibrations = async () => {
-        try {
-            const result = await window.pywebview?.api?.import_calibration_data_from_file?.();
-            if (result?.success && result.data) {
-                const importedData = result.data;
-                const newConfig = { ...config };
-                let appliedCount = 0;
-
-                CALIBRATION_GROUPS.forEach((group) => {
-                    group.fields.forEach((field) => {
-                        if (Object.prototype.hasOwnProperty.call(importedData, field.key)) {
-                            newConfig[field.key] = importedData[field.key];
-                            appliedCount++;
-                        }
-                    });
-                });
-
-                if (appliedCount > 0) {
-                    await saveConfig(newConfig);
-                    setExportStatus(`Imported ${appliedCount} calibration(s) successfully`);
-                } else {
-                    setExportStatus("No valid calibrations found in the imported file");
-                }
-                setTimeout(() => setExportStatus(""), 5000);
-            } else {
-                throw new Error(result?.error || "Unknown import error");
-            }
-        } catch (err) {
-            console.error("Failed to import calibrations", err);
-            setExportStatus("Failed to import calibrations");
-            setTimeout(() => setExportStatus(""), 5000);
-        }
-    };
-
     useEffect(() => {
         fetch("https://raw.githubusercontent.com/FiorettiDev/Fioteab-Macro/refs/heads/main/assets/macro_calibs_preset.json")
             .then(res => res.json())
@@ -727,21 +674,10 @@ export default function CalibrationPage() {
                     }
                 });
                 setPresets(combined);
-
-                // Auto-detect and apply if not done yet
-                const isAutoApplied = localStorage.getItem("presetAutoApplied");
-                if (!isAutoApplied) {
-                    handleAutoDetectAndApply(false, combined);
-                }
             })
             .catch(err => {
                 console.warn("Failed to load calibration presets via Github fetching", err);
                 setPresets(DEFAULT_LOCAL_PRESETS);
-
-                const isAutoApplied = localStorage.getItem("presetAutoApplied");
-                if (!isAutoApplied) {
-                    handleAutoDetectAndApply(false, DEFAULT_LOCAL_PRESETS);
-                }
             });
     }, []);
 
@@ -898,6 +834,21 @@ export default function CalibrationPage() {
     const localResolution = `${window.screen?.width || 0}x${window.screen?.height || 0}`;
     const importResolutionMismatch = !!(pendingImport?.sourceResolution && localResolution !== "0x0" && pendingImport.sourceResolution !== localResolution);
 
+    const isCalibrationUnset = (value: any): boolean => {
+        if (!Array.isArray(value) || value.length === 0) return true;
+        return value.every((n) => Number(n) === 0);
+    };
+    const unsetCalibrations: { category: string; label: string; key: string }[] = [];
+    if (config) {
+        CALIBRATION_GROUPS.forEach((group) => {
+            group.fields.forEach((field) => {
+                if (isCalibrationUnset(config[field.key])) {
+                    unsetCalibrations.push({ category: group.label, label: field.label, key: field.key });
+                }
+            });
+        });
+    }
+
     return (
         <>
             <style>{styles}</style>
@@ -951,6 +902,33 @@ export default function CalibrationPage() {
                 <h2>Macro Calibrations</h2>
                 <p>View and manually edit calibration coordinates</p>
             </div>
+
+            {unsetCalibrations.length > 0 && (
+                <div style={{
+                    marginBottom: "16px",
+                    padding: "18px 20px",
+                    borderRadius: "10px",
+                    background: "linear-gradient(135deg, #7f1d1d, #dc2626)",
+                    border: "3px solid #fecaca",
+                    boxShadow: "0 0 0 3px rgba(220,38,38,0.6), 0 8px 24px rgba(220,38,38,0.5)",
+                    color: "#fff",
+                }}>
+                    <div style={{ fontSize: "20px", fontWeight: 900, letterSpacing: "0.5px", display: "flex", alignItems: "center", gap: "10px" }}>
+                        <span style={{ fontSize: "26px" }}>⚠️</span>
+                        THESE CALIBRATIONS ARE NOT SET
+                    </div>
+                    <div style={{ marginTop: "10px", fontSize: "13px", opacity: 0.95 }}>
+                        {unsetCalibrations.length} calibration{unsetCalibrations.length === 1 ? "" : "s"} missing:
+                    </div>
+                    <ul style={{ margin: "8px 0 0 0", paddingLeft: "20px", columns: "2", columnGap: "24px" }}>
+                        {unsetCalibrations.map((c) => (
+                            <li key={c.key} style={{ marginBottom: "4px", fontSize: "13px" }}>
+                                <strong style={{ color: "#fde68a" }}>{c.category}</strong> — {c.label}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
             <div className="info-banner" style={{ marginBottom: "16px" }}>
                 <div>ℹ️ Use "Select Pos" or "Select Region" to launch the calibration overlay :)</div>
@@ -1043,22 +1021,6 @@ export default function CalibrationPage() {
                     
                     <button
                         className="btn btn-accent"
-                        onClick={exportCalibrations}
-                        style={{ height: "36px", whiteSpace: "nowrap" }}
-                    >
-                        Save to Downloads
-                    </button>
-
-                    <button
-                        className="btn btn-accent"
-                        onClick={importCalibrations}
-                        style={{ width: "30%", height: "36px", whiteSpace: "nowrap" }}
-                    >
-                        Import from File
-                    </button>
-
-                    <button
-                        className="btn btn-accent"
                         onClick={handleApplyClick}
                         disabled={!selectedRes}
                         style={{ height: "36px", whiteSpace: "nowrap" }}
@@ -1093,20 +1055,6 @@ export default function CalibrationPage() {
                         border: `1px solid ${presetStatus.startsWith("✅") ? "rgba(34,197,94,0.3)" : "rgba(239,68,68,0.3)"}`,
                     }}>
                         {presetStatus}
-                    </div>
-                )}
-                {exportStatus && (
-                    <div style={{
-                        marginTop: "10px",
-                        padding: "8px 14px",
-                        borderRadius: "6px",
-                        fontSize: "13px",
-                        fontWeight: 500,
-                        background: "rgba(59,130,246,0.15)",
-                        color: "#60a5fa",
-                        border: "1px solid rgba(96,165,250,0.3)",
-                    }}>
-                        {exportStatus}
                     </div>
                 )}
             </div>

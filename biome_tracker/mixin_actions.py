@@ -165,6 +165,100 @@ class ActionsMixin:
             self.error_logging(e, "Error extracting text with RapidOCR")
             return ""
 
+    def _strip_drive_word(self, text):
+        return re.sub(r"\bdrive\b", " ", str(text), flags=re.IGNORECASE)
+
+    def _recognize_ocr_with_boxes(self, region, scale=3):
+        global rapidocr_engine
+        try:
+            x, y, w, h = int(region[0]), int(region[1]), int(region[2]), int(region[3])
+            if w <= 0 or h <= 0:
+                return []
+            image = pyautogui.screenshot(region=(x, y, w, h)).convert("RGB")
+            image = image.resize((image.width * scale, image.height * scale), Image.Resampling.LANCZOS)
+            with rapidocr_lock:
+                try:
+                    if rapidocr_engine is None:
+                        from rapidocr_onnxruntime import RapidOCR
+                        rapidocr_engine = RapidOCR(intra_op_num_threads=2, inter_op_num_threads=1)
+                except Exception as e:
+                    self.append_log(f"[RapidOCR] Initialization failed: {e}")
+                    return []
+                try:
+                    result, _ = rapidocr_engine(image, use_cls=True, return_word_box=False)
+                except Exception as e:
+                    self.append_log(f"[RapidOCR] Failed: {e}")
+                    return []
+            boxes = []
+            for item in (result or []):
+                if not item or len(item) < 2:
+                    continue
+                box = item[0]
+                text = str(item[1]).strip()
+                if not text or not box:
+                    continue
+                try:
+                    xs = [float(pt[0]) / scale + x for pt in box]
+                    ys = [float(pt[1]) / scale + y for pt in box]
+                except Exception:
+                    continue
+                if not xs or not ys:
+                    continue
+                boxes.append((text, sum(xs) / len(xs), sum(ys) / len(ys)))
+            self.append_log(
+                f"[BiomeSelector] OCR region=({x},{y},{w},{h}) boxes={len(boxes)} "
+                f"texts={[b[0] for b in boxes]}"
+            )
+            return boxes
+        except Exception as e:
+            self.error_logging(e, "Error in _recognize_ocr_with_boxes")
+            return []
+
+    def _drive_target(self, drive_name):
+        words = self._normalize_ocr_label(self._strip_drive_word(drive_name)).split()
+        return words[0] if words else ""
+
+    def _match_drive_in_boxes(self, drive_name, boxes):
+        target = self._drive_target(drive_name)
+        if not target:
+            self.append_log("[BiomeSelector] Empty drive name; cannot OCR select")
+            return None
+        best_score = 0.0
+        best_label = ""
+        for text, cx, cy in boxes:
+            label = self._normalize_ocr_label(self._strip_drive_word(text))
+            if not label:
+                continue
+            matched = bool(self._match_ocr_label(label, [target]))
+            score = 1.0 if matched else 0.0
+            if not matched:
+                try:
+                    score = difflib.SequenceMatcher(None, target, label).ratio()
+                except Exception:
+                    score = 0.0
+            if score > best_score:
+                best_score = score
+                best_label = label
+            if matched:
+                self.append_log(
+                    f"[BiomeSelector] Matched drive '{target}' at ({int(cx)}, {int(cy)}) "
+                    f"from '{text}' (score={score:.2f})"
+                )
+                return (int(cx), int(cy))
+        self.append_log(
+            f"[BiomeSelector] Drive '{target}' not found in {len(boxes)} boxes "
+            f"(best='{best_label}' score={best_score:.2f})"
+        )
+        return None
+
+    def _find_drive_location(self, drive_name, region):
+        try:
+            boxes = self._recognize_ocr_with_boxes(region)
+        except Exception as e:
+            self.append_log(f"[BiomeSelector] OCR box read failed: {e}")
+            return None
+        return self._match_drive_in_boxes(drive_name, boxes)
+
     def extract_quest_board_text(self, region):
         try:
             x, y, w, h = region
@@ -1953,6 +2047,73 @@ class ActionsMixin:
             _autoit_key_up("s")
             return False
         _autoit_key_up("d")
+        if not _sleep(0.5):
+            _autoit_key_up("s")
+            return False
+        _autoit_key_up("s")
+        _autoit_key_down("right")
+        if not _sleep(1.0):
+            _autoit_key_up("right")
+            return False
+        _autoit_key_up("right")
+        return True
+
+    def _craft_drive_walk(self, allow_fishing=False, speed_multiplier_override=None, sleep_fn=None):
+        from .fishing import (
+            NON_VIP_WALK_SPEED_MULTIPLIER,
+            _autoit_key_down,
+            _autoit_key_up,
+        )
+
+        def _sleep(seconds):
+            if sleep_fn is not None:
+                sleep_fn(seconds)
+                return True
+            return self._sleep_with_cancel(seconds, allow_fishing=allow_fishing)
+
+        if speed_multiplier_override is not None:
+            mult = float(speed_multiplier_override)
+        else:
+            non_vip = bool(self.config.get("non_vip_movement_path", False))
+            walk_mult = NON_VIP_WALK_SPEED_MULTIPLIER if non_vip else 1.0
+            try:
+                playback_mult = float(self.config.get("fishing_playback_multiplier", 1.0))
+            except Exception:
+                playback_mult = 1.0
+            mult = walk_mult * playback_mult
+
+        _autoit_key_down("s")
+        if not _sleep(4.0 * mult):
+            _autoit_key_up("s")
+            return False
+        _autoit_key_up("s")
+        _autoit_key_down("w")
+        if not _sleep(0.25):
+            _autoit_key_up("w")
+            return False
+        _autoit_key_up("w")
+        if not _sleep(0.25):
+            return False
+        _autoit_key_down("space")
+        if not _sleep(0.1):
+            _autoit_key_up("space")
+            return False
+        _autoit_key_up("space")
+        if not _sleep(0.05):
+            return False
+        _autoit_key_down("s")
+        if not _sleep((0.5 + 0.5) * mult):
+            _autoit_key_up("s")
+            return False
+        if not _sleep((1.0 - 0.5) * mult):
+            _autoit_key_up("s")
+            return False
+        _autoit_key_down("a")
+        if not _sleep((1.2 + 0.5 + 0.2) * mult):
+            _autoit_key_up("a")
+            _autoit_key_up("s")
+            return False
+        _autoit_key_up("a")
         if not _sleep(0.5):
             _autoit_key_up("s")
             return False
@@ -4206,6 +4367,169 @@ class ActionsMixin:
         finally:
             self._portable_crack_running = False
 
+    def craft_missing_drive(self, drive_name, allow_fishing=False, debug=False):
+        from .fishing import _autoit_key_tap, _run_respawn_sequence
+
+        drive_name = str(drive_name or "").strip()
+        if not drive_name:
+            self.append_log("[AutoCraft] No drive name provided; skipping craft")
+            return False
+
+        jake_open = self.config.get("jake_open_button", [0, 0])
+        jake_tab = self.config.get("jake_item_tab", [0, 0])
+        jake_search = self.config.get("jake_search_bar", [0, 0])
+        jake_first = self.config.get("jake_first_item", [0, 0])
+        amount_field = self.config.get("jake_ingredient_amount_field", [0, 0])
+        add_button = self.config.get("jake_ingredient_add_button", [0, 0])
+        craft_button = self.config.get("jake_craft_button", [0, 0])
+        exit_button = self.config.get("jake_exit_button", [0, 0])
+        recipe_button = self.config.get("potion_recipe_button", [0, 0])
+
+        required = {
+            "Open Jake's Workshop": jake_open,
+            "Jake Item Tab": jake_tab,
+            "Jake Search Bar": jake_search,
+            "Jake First Item": jake_first,
+            "Ingredient Amount Field": amount_field,
+            "Ingredient Add Button": add_button,
+            "Craft Button": craft_button,
+            "Exit Jake's Workshop": exit_button,
+            "Open Recipe Button": recipe_button,
+        }
+        missing = [name for name, pos in required.items() if not (pos and int(pos[0]) > 0)]
+        if missing:
+            self.append_log(f"[AutoCraft] Missing calibrations: {', '.join(missing)} - skipping craft")
+            return False
+
+        def _cancelled():
+            if debug:
+                return False
+            try:
+                if not self.detection_running or self._detection_stop_event.is_set():
+                    return True
+            except Exception:
+                pass
+            return self.is_fishing_mode_enabled() and not allow_fishing
+
+        def _sleep(seconds):
+            if debug:
+                time.sleep(max(0.0, float(seconds)))
+                return True
+            return self._sleep_with_cancel(seconds, allow_fishing=allow_fishing)
+
+        def _can_run():
+            if debug:
+                return True
+            return allow_fishing or not self._is_fishing_blocked()
+
+        def _respawn():
+            return _run_respawn_sequence(
+                sleep_interruptible=_sleep,
+                should_continue=lambda: not _cancelled(),
+                can_run=_can_run,
+                action_delay_seconds=0.0,
+                activate_roblox_cb=self.activate_roblox_window,
+            )
+
+        try:
+            self.activate_roblox_window()
+            if not _sleep(0.5):
+                return False
+
+            # Reset character + align camera
+            if not _respawn():
+                return False
+            self.align_camera_sync()
+
+            # Walk the (craft drive) path + turn camera
+            walk_sleep = (lambda s: time.sleep(max(0.0, float(s)))) if debug else None
+            if not self._craft_drive_walk(allow_fishing=allow_fishing, sleep_fn=walk_sleep):
+                return False
+            if not _sleep(0.5):
+                return False
+
+            # Open Jake's Workshop
+            _autoit_key_tap("e")
+            if not _sleep(1.0):
+                return False
+            if not _sleep(5.0):
+                return False
+            self.Global_MouseClick(int(jake_open[0]), int(jake_open[1]))
+            if not _sleep(0.8):
+                return False
+
+            # Jake item tab
+            self.Global_MouseClick(int(jake_tab[0]), int(jake_tab[1]))
+            if not _sleep(0.5):
+                return False
+
+            # Search bar: clear + type full drive name
+            self.Global_MouseClick(int(jake_search[0]), int(jake_search[1]))
+            if not _sleep(0.6):
+                return False
+            autoit.send("^{a}")
+            if not _sleep(0.3):
+                return False
+            autoit.send("{BACKSPACE}")
+            if not _sleep(0.3):
+                return False
+            self._safe_type_text(drive_name)
+            if not _sleep(0.6):
+                return False
+            autoit.send("{ENTER}")
+            if not _sleep(1.5):
+                return False
+
+            # First item
+            self.Global_MouseClick(int(jake_first[0]), int(jake_first[1]))
+            if not _sleep(0.5):
+                return False
+
+            # Open recipe
+            self.Global_MouseClick(int(recipe_button[0]), int(recipe_button[1]))
+            if not _sleep(2.0):
+                return False
+
+            # Ingredient amount field: delete/backspace, type 5
+            self.Global_MouseClick(int(amount_field[0]), int(amount_field[1]))
+            if not _sleep(0.5):
+                return False
+            autoit.send("{DELETE}")
+            if not _sleep(0.2):
+                return False
+            autoit.send("{BACKSPACE}")
+            if not _sleep(0.2):
+                return False
+            self._safe_type_text("5")
+            if not _sleep(0.4):
+                return False
+
+            # Add ingredient
+            self.Global_MouseClick(int(add_button[0]), int(add_button[1]))
+            if not _sleep(0.5):
+                return False
+
+            # Craft
+            self.Global_MouseClick(int(craft_button[0]), int(craft_button[1]))
+            if not _sleep(2.0):
+                return False
+
+            # Exit workshop
+            self.Global_MouseClick(int(exit_button[0]), int(exit_button[1]))
+            if not _sleep(0.8):
+                return False
+
+            # Reset + align again for the retry
+            if not _respawn():
+                return False
+            self.align_camera_sync()
+
+            self.append_log(f"[AutoCraft] Crafted missing drive '{drive_name}'")
+            return True
+        except Exception as e:
+            self.error_logging(e, "craft_missing_drive failed")
+            return False
+
     def use_br_sc(self, item_name):
         try:
             self._action_scheduler.enqueue_action(lambda: self._use_br_sc_impl(item_name), name=f"use_br_sc:{item_name}", priority=6)
@@ -4215,13 +4539,15 @@ class ActionsMixin:
             except Exception:
                 pass
 
-    def _use_br_sc_impl(self, item_name, disabled_biomes=None):
+    def _use_br_sc_impl(self, item_name, disabled_biomes=None, debug=False, force_craft=False, auto_craft_override=None):
         self._br_sc_running = True
         fishing_override = bool(getattr(self, "_fishing_br_sc_override", False))
         _inventory_opened = False
         biomes = disabled_biomes if disabled_biomes is not None else self.config.get("disabled_biomes_br_sc", [])
         try:
             def _cancelled():
+                if debug:
+                    return False
                 if fishing_override:
                     return (
                         not self.detection_running
@@ -4245,6 +4571,9 @@ class ActionsMixin:
 
             # When called from fishing loop
             def _do_sleep(seconds):
+                if debug:
+                    time.sleep(max(0.0, seconds))
+                    return True
                 if fishing_override:
                     time.sleep(max(0.0, seconds))
                     return not _cancelled()
@@ -4256,117 +4585,184 @@ class ActionsMixin:
                 return
 
             if (item_name or "").lower() == "biome selector":
-                bs_drive = self.config.get("biome_selector_drive_button", [0, 0])
-                bs_confirm = self.config.get("biome_selector_confirm_button", [0, 0])
-                if not (bs_drive and (bs_drive[0] or bs_drive[1])) or not (bs_confirm and (bs_confirm[0] or bs_confirm[1])):
-                    self.append_log("Biome Selector positions are not calibrated - skipping item use")
+                fishing_only = fishing_override and bool(self.config.get("fishing_br_sc_bs_fishing_only", False))
+                drive_name = self.config.get("fishing_biome_selector_drive" if fishing_only else "biome_selector_drive", "Raging Gale Drive")
+                ocr_region = self.config.get("biome_selector_drive_ocr_region", [0, 0, 0, 0])
+                close_button = self.config.get("biome_selector_close_button", [0, 0])
+                confirm_button = self.config.get("biome_selector_confirm_button", [0, 0])
+                try:
+                    region_ok = len(ocr_region) >= 4 and int(ocr_region[2]) > 0 and int(ocr_region[3]) > 0
+                except Exception:
+                    region_ok = False
+                close_ok = isinstance(close_button, (list, tuple)) and len(close_button) >= 2 and (close_button[0] or close_button[1])
+                confirm_ok = isinstance(confirm_button, (list, tuple)) and len(confirm_button) >= 2 and (confirm_button[0] or confirm_button[1])
+                if not drive_name or not region_ok or not close_ok or not confirm_ok:
+                    self.append_log("Biome Selector is not fully calibrated (drive OCR region / close / confirm) - skipping item use")
                     return
 
             inventory_click_delay = int(self.config.get("inventory_click_delay", "0")) / 1000.0
-            inventory_menu = self.config.get("inventory_menu", [36, 535])
-            items_tab = self.config.get("items_tab", [1272, 329])
-            search_bar = self.config.get("search_bar", [855, 358])
-            first_item_slot = self.config.get("first_item_inventory_slot_pos", [845, 460])
-            amount_box = self.config.get("amount_box", [594, 570])
-            use_button = self.config.get("use_button", [710, 573])
             inventory_close_button = self.config.get("inventory_close_button", [1418, 298])
 
-            for _ in range(5):
+            def _open_selector():
+                nonlocal _inventory_opened
+                inventory_menu = self.config.get("inventory_menu", [36, 535])
+                items_tab = self.config.get("items_tab", [1272, 329])
+                search_bar = self.config.get("search_bar", [855, 358])
+                first_item_slot = self.config.get("first_item_inventory_slot_pos", [845, 460])
+                amount_box = self.config.get("amount_box", [594, 570])
+                use_button = self.config.get("use_button", [710, 573])
+                inv_close = self.config.get("inventory_close_button", [1418, 298])
+
+                for _ in range(5):
+                    if _cancelled():
+                        return False
+                    self.activate_roblox_window()
+                    if not _do_sleep(0.15):
+                        return False
+
+                print(f"Using {item_name.capitalize()}")
+
+                self.Global_MouseClick(inventory_menu[0], inventory_menu[1])
+                _inventory_opened = True
+                if not _do_sleep(0.2 + inventory_click_delay):
+                    return False
+                self.Global_MouseClick(items_tab[0], items_tab[1])
+                if not _do_sleep(0.23):
+                    return False
+                self.Global_MouseClick(items_tab[0], items_tab[1])
+                if not _do_sleep(0.23):
+                    return False
+                self.Global_MouseClick(search_bar[0], search_bar[1])
+                if not _do_sleep(0.2 + inventory_click_delay):
+                    return False
                 if _cancelled():
-                    return
-                self.activate_roblox_window()
-                if not _do_sleep(0.15):
-                    return
+                    return False
 
-            print(f"Using {item_name.capitalize()}")
-
-            self.Global_MouseClick(inventory_menu[0], inventory_menu[1])
-            _inventory_opened = True
-            if not _do_sleep(0.2 + inventory_click_delay):
-                return
-            self.Global_MouseClick(items_tab[0], items_tab[1])
-            if not _do_sleep(0.23):
-                return
-            self.Global_MouseClick(items_tab[0], items_tab[1])
-            if not _do_sleep(0.23):
-                return
-            self.Global_MouseClick(search_bar[0], search_bar[1])
-            if not _do_sleep(0.2 + inventory_click_delay):
-                return
-            if _cancelled():
-                return
-
-            self.Global_MouseClick(search_bar[0], search_bar[1])
-            if not _do_sleep(0.23):
-                return
-            self.Global_MouseClick(search_bar[0], search_bar[1])
-            if not _do_sleep(0.23):
-                return
-            self.Global_MouseClick(search_bar[0], search_bar[1])
-            if not _do_sleep(0.2 + inventory_click_delay):
-                return
-            if _cancelled():
-                return
-            self._safe_type_text(item_name)
-            if not _do_sleep(0.4 + inventory_click_delay):
-                return
-            self.Global_MouseClick(first_item_slot[0], first_item_slot[1])
-            if not _do_sleep(0.4 + inventory_click_delay):
-                return
-            try:
-                if not self._ocr_first_slot_matches(item_name):
-                    inventory_close_button = self.config.get("inventory_close_button", [1418, 298])
-                    self.Global_MouseClick(inventory_close_button[0], inventory_close_button[1])
+                self.Global_MouseClick(search_bar[0], search_bar[1])
+                if not _do_sleep(0.23):
+                    return False
+                self.Global_MouseClick(search_bar[0], search_bar[1])
+                if not _do_sleep(0.23):
+                    return False
+                self.Global_MouseClick(search_bar[0], search_bar[1])
+                if not _do_sleep(0.2 + inventory_click_delay):
+                    return False
+                if _cancelled():
+                    return False
+                self._safe_type_text(item_name)
+                if not _do_sleep(0.4 + inventory_click_delay):
+                    return False
+                self.Global_MouseClick(first_item_slot[0], first_item_slot[1])
+                if not _do_sleep(0.4 + inventory_click_delay):
+                    return False
+                try:
+                    if not self._ocr_first_slot_matches(item_name):
+                        self.Global_MouseClick(inv_close[0], inv_close[1])
+                        _do_sleep(0.15 + inventory_click_delay)
+                        return False
+                except Exception as e:
+                    self.append_log(f"[OCR Failsafe] Validation failed for {item_name}: {e}; skipping item use.")
+                    self.Global_MouseClick(inv_close[0], inv_close[1])
                     _do_sleep(0.15 + inventory_click_delay)
-                    return
-            except Exception as e:
-                self.append_log(f"[OCR Failsafe] Validation failed for {item_name}: {e}; skipping item use.")
-                inventory_close_button = self.config.get("inventory_close_button", [1418, 298])
-                self.Global_MouseClick(inventory_close_button[0], inventory_close_button[1])
-                _do_sleep(0.15 + inventory_click_delay)
-                return
-            self.Global_MouseClick(first_item_slot[0], first_item_slot[1])
-            if not _do_sleep(0.4 + inventory_click_delay):
-                return
-            self.Global_MouseClick(first_item_slot[0], first_item_slot[1])
-            if not _do_sleep(0.3 + inventory_click_delay):
-                return
-            if _cancelled():
-                return
-            self.Global_MouseClick(amount_box[0], amount_box[1])
-            if not _do_sleep(0.16 + inventory_click_delay):
-                return
-            autoit.send("^{a}")
-            if not _do_sleep(0.13 + inventory_click_delay):
-                return
-            autoit.send("{BACKSPACE}")
-            if not _do_sleep(0.13 + inventory_click_delay):
-                return
-            self._safe_type_text('1')
-            if not _do_sleep(0.13 + inventory_click_delay):
-                return
+                    return False
+                self.Global_MouseClick(first_item_slot[0], first_item_slot[1])
+                if not _do_sleep(0.4 + inventory_click_delay):
+                    return False
+                self.Global_MouseClick(first_item_slot[0], first_item_slot[1])
+                if not _do_sleep(0.3 + inventory_click_delay):
+                    return False
+                if _cancelled():
+                    return False
+                self.Global_MouseClick(amount_box[0], amount_box[1])
+                if not _do_sleep(0.16 + inventory_click_delay):
+                    return False
+                autoit.send("^{a}")
+                if not _do_sleep(0.13 + inventory_click_delay):
+                    return False
+                autoit.send("{BACKSPACE}")
+                if not _do_sleep(0.13 + inventory_click_delay):
+                    return False
+                self._safe_type_text('1')
+                if not _do_sleep(0.13 + inventory_click_delay):
+                    return False
 
-            if _cancelled():
-                return
-            self.Global_MouseClick(use_button[0], use_button[1])
-            if not _do_sleep(0.22 + inventory_click_delay):
+                if _cancelled():
+                    return False
+                self.Global_MouseClick(use_button[0], use_button[1])
+                if not _do_sleep(0.22 + inventory_click_delay):
+                    return False
+                return True
+
+            if not _open_selector():
                 return
 
             if (item_name or "").lower() == "biome selector":
-                biome_selector_drive_button = self.config.get("biome_selector_drive_button", [0, 0])
-                biome_selector_confirm_button = self.config.get("biome_selector_confirm_button", [0, 0])
+                selector_open = True
+                click_point = None
+                if not force_craft:
+                    for attempt in range(3):
+                        if _cancelled():
+                            return
+                        click_point = self._find_drive_location(drive_name, ocr_region)
+                        if click_point:
+                            break
+                        self.append_log(f"[BiomeSelector] Drive OCR attempt {attempt + 1}/3 did not find '{drive_name}'")
+                        if attempt < 2:
+                            if not _do_sleep(0.5):
+                                return
 
-                if _cancelled():
-                    return
-                self.Global_MouseClick(biome_selector_drive_button[0], biome_selector_drive_button[1])
-                if not _do_sleep(0.22 + inventory_click_delay):
-                    return
+                if not click_point:
+                    self.append_log(f"[BiomeSelector] Drive '{drive_name}' not found - closing selector")
+                    if _cancelled():
+                        return
+                    self.Global_MouseClick(close_button[0], close_button[1])
+                    if not _do_sleep(5.0):
+                        return
+                    selector_open = False
 
-                if _cancelled():
-                    return
-                self.Global_MouseClick(biome_selector_confirm_button[0], biome_selector_confirm_button[1])
-                if not _do_sleep(10.0):
-                    return
+                    if auto_craft_override is not None:
+                        auto_craft = bool(auto_craft_override)
+                    else:
+                        auto_craft = bool(self.config.get(
+                            "fishing_auto_craft_drive" if fishing_override else "auto_craft_drive", False
+                        ))
+                    if force_craft:
+                        self.append_log(f"[BiomeSelector] Crafting test override - forcing craft for '{drive_name}'")
+                    crafted = False
+                    if auto_craft or force_craft:
+                        self.append_log(f"[BiomeSelector] Drive '{drive_name}' missing - attempting auto-craft")
+                        crafted = self.craft_missing_drive(drive_name, allow_fishing=fishing_override, debug=debug)
+                        if crafted and fishing_override:
+                            self._fishing_br_sc_crafted = True
+
+                    if crafted:
+                        if _cancelled():
+                            return
+                        self.append_log(f"[BiomeSelector] Re-opening selector after craft")
+                        if not _open_selector():
+                            return
+                        selector_open = True
+                        click_point = self._find_drive_location(drive_name, ocr_region)
+                        if click_point:
+                            self.append_log(f"[BiomeSelector] Drive '{drive_name}' found after auto-craft")
+
+                if click_point:
+                    if _cancelled():
+                        return
+                    self.Global_MouseClick(click_point[0], click_point[1])
+                    if not _do_sleep(0.3 + inventory_click_delay):
+                        return
+                    if _cancelled():
+                        return
+                    self.Global_MouseClick(confirm_button[0], confirm_button[1])
+                    if not _do_sleep(10.0):
+                        return
+                elif selector_open:
+                    if _cancelled():
+                        return
+                    self.Global_MouseClick(close_button[0], close_button[1])
+                    if not _do_sleep(5.0):
+                        return
 
                 _inventory_opened = False
                 return

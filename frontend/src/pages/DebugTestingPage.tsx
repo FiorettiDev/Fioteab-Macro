@@ -1,6 +1,7 @@
 import { useConfig } from "../contexts/ConfigContext";
 import ToggleSwitch from "../components/ToggleSwitch";
 import { useEffect, useState } from "react";
+import { BIOME_DRIVE_MAP } from "./MiscPage";
 
 export default function DebugTestingPage() {
     const { config, error } = useConfig();
@@ -20,6 +21,18 @@ export default function DebugTestingPage() {
     const [rewards, setRewards] = useState<string[]>([]);
     const [moduleResult, setModuleResult] = useState<any>(null);
     const [moduleLoading, setModuleLoading] = useState(false);
+    const [bsModuleDrive, setBsModuleDrive] = useState("Raging Gale Drive");
+    const [bsModuleAutoCraft, setBsModuleAutoCraft] = useState(false);
+    const [bsModuleForceCraft, setBsModuleForceCraft] = useState(false);
+    const [bsModuleLoading, setBsModuleLoading] = useState(false);
+    const [bsModuleResult, setBsModuleResult] = useState<any>(null);
+    const [mmCollapsed, setMmCollapsed] = useState(false);
+    const [bsModuleCollapsed, setBsModuleCollapsed] = useState(false);
+    const [bsDrive, setBsDrive] = useState("");
+    const [bsLoading, setBsLoading] = useState(false);
+    const [bsResult, setBsResult] = useState<any>(null);
+    const [bsAllLoading, setBsAllLoading] = useState(false);
+    const [bsAllResult, setBsAllResult] = useState<any>(null);
 
     useEffect(() => {
         let cancelled = false;
@@ -115,6 +128,46 @@ export default function DebugTestingPage() {
         }
     };
 
+    const runBiomeSelectorModule = async () => {
+        setBsModuleLoading(true);
+        try {
+            const res = await window.pywebview?.api?.test_module?.("biome_selector", {
+                biome_selector_drive: bsModuleDrive,
+                _auto_craft: bsModuleAutoCraft,
+                _force_craft: bsModuleForceCraft,
+            }, vip);
+            setBsModuleResult(res || null);
+        } catch (e) {
+            setBsModuleResult({ success: false, error: String(e) });
+        } finally {
+            setBsModuleLoading(false);
+        }
+    };
+
+    const testBiomeSelectorOcr = async () => {
+        setBsLoading(true);
+        try {
+            const res = await window.pywebview?.api?.debug_biome_selector_ocr?.(bsDrive);
+            setBsResult(res || null);
+        } catch (e) {
+            setBsResult({ success: false, error: String(e) });
+        } finally {
+            setBsLoading(false);
+        }
+    };
+
+    const testBiomeSelectorOcrAll = async () => {
+        setBsAllLoading(true);
+        try {
+            const res = await window.pywebview?.api?.debug_biome_selector_ocr_all?.();
+            setBsAllResult(res || null);
+        } catch (e) {
+            setBsAllResult({ success: false, error: String(e) });
+        } finally {
+            setBsAllLoading(false);
+        }
+    };
+
     return (
         <>
             <div className="page-header">
@@ -141,6 +194,7 @@ export default function DebugTestingPage() {
                         <option value="fishing">Fishing Walk</option>
                         <option value="sell">Sell Fish Walk</option>
                         <option value="questboard">Quest Board Walk</option>
+                        <option value="craftdrive">Craft Drive</option>
                         <option value="memory">Memory Match Walk</option>
                         <option value="egg">Egg Route</option>
                         <option value="obby">Obby Path</option>
@@ -245,56 +299,172 @@ export default function DebugTestingPage() {
                     checked={moduleVip}
                     onChange={(val) => setModuleVip(val)}
                 />
+            </div>
 
-                <div style={{ marginTop: "12px", paddingTop: "12px", borderTop: "1px solid var(--border, #333)" }}>
-                    <h4 style={{ margin: "0 0 8px 0" }}>Auto Memory Match</h4>
-                    <ToggleSwitch
-                        label="Enable"
-                        description="enable_memory_match"
-                        checked={mmEnable}
-                        onChange={(val) => setMmEnable(val)}
-                    />
-                    <div style={{ marginBottom: "10px" }}>
-                        <label className="form-label">Skip rewards:</label>
-                        <div className="item-table">
-                            {rewards.map((name) => (
-                                <div key={name} className={`item-table-row ${mmSkip.includes(name) ? "item-row-active" : ""}`}>
-                                    <label className="item-col-name item-checkbox-label">
-                                        <input
-                                            type="checkbox"
-                                            checked={mmSkip.includes(name)}
-                                            onChange={() => toggleMmSkip(name)}
-                                            className="item-checkbox"
-                                            style={{ accentColor: "#7c5bf5" }}
-                                        />
-                                        <span>{name.replace(".png", "")}</span>
-                                    </label>
-                                </div>
-                            ))}
-                        </div>
+            <div className="card">
+                <div
+                    className="card-header"
+                    style={{ cursor: "pointer", userSelect: "none" }}
+                    onClick={() => setMmCollapsed((v) => !v)}
+                >
+                    <div className="card-icon">🧠</div>
+                    <div style={{ flex: 1 }}>
+                        <h3>Auto Memory Match</h3>
+                        <p>Run a full memory match module with overridden settings</p>
                     </div>
-                    <button className="btn btn-secondary" disabled={moduleLoading} onClick={testMemoryMatch}>
-                        {moduleLoading ? "Testing..." : "Test Auto Memory Match"}
-                    </button>
-                    {moduleResult && (
-                        <div style={{ marginTop: "10px", fontFamily: "monospace", fontSize: "12px", whiteSpace: "pre-wrap" }}>
-                            {moduleResult.success ? (
-                                <>
-                                    <div>Result: {JSON.stringify(moduleResult.result)}</div>
-                                    {moduleResult.stats && (
-                                        <>
-                                            <div>Items recognized: {moduleResult.stats.recognized.count} ({moduleResult.stats.recognized.names.join(", ")})</div>
-                                            <div>Items failed to recognize: {moduleResult.stats.failed.count}</div>
-                                            <div>Items obtained: {moduleResult.stats.obtained.names.join(", ")}</div>
-                                        </>
-                                    )}
-                                </>
-                            ) : (
-                                <div style={{ color: "red" }}>Error: {moduleResult.error}</div>
-                            )}
-                        </div>
-                    )}
+                    <span style={{ fontSize: 18, opacity: 0.7 }}>{mmCollapsed ? "▸" : "▾"}</span>
                 </div>
+                {!mmCollapsed && (
+                    <div>
+                        <ToggleSwitch
+                            label="Enable"
+                            description="enable_memory_match"
+                            checked={mmEnable}
+                            onChange={(val) => setMmEnable(val)}
+                        />
+                        <div style={{ marginBottom: "10px" }}>
+                            <label className="form-label">Skip rewards:</label>
+                            <div className="item-table">
+                                {rewards.map((name) => (
+                                    <div key={name} className={`item-table-row ${mmSkip.includes(name) ? "item-row-active" : ""}`}>
+                                        <label className="item-col-name item-checkbox-label">
+                                            <input
+                                                type="checkbox"
+                                                checked={mmSkip.includes(name)}
+                                                onChange={() => toggleMmSkip(name)}
+                                                className="item-checkbox"
+                                                style={{ accentColor: "#7c5bf5" }}
+                                            />
+                                            <span>{name.replace(".png", "")}</span>
+                                        </label>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                        <button className="btn btn-secondary" disabled={moduleLoading} onClick={testMemoryMatch}>
+                            {moduleLoading ? "Testing..." : "Test Auto Memory Match"}
+                        </button>
+                        {moduleResult && (
+                            <div style={{ marginTop: "10px", fontFamily: "monospace", fontSize: "12px", whiteSpace: "pre-wrap" }}>
+                                {moduleResult.success ? (
+                                    <>
+                                        <div>Result: {JSON.stringify(moduleResult.result)}</div>
+                                        {moduleResult.stats && (
+                                            <>
+                                                <div>Items recognized: {moduleResult.stats.recognized.count} ({moduleResult.stats.recognized.names.join(", ")})</div>
+                                                <div>Items failed to recognize: {moduleResult.stats.failed.count}</div>
+                                                <div>Items obtained: {moduleResult.stats.obtained.names.join(", ")}</div>
+                                            </>
+                                        )}
+                                    </>
+                                ) : (
+                                    <div style={{ color: "red" }}>Error: {moduleResult.error}</div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            <div className="card">
+                <div
+                    className="card-header"
+                    style={{ cursor: "pointer", userSelect: "none" }}
+                    onClick={() => setBsModuleCollapsed((v) => !v)}
+                >
+                    <div className="card-icon">🧭</div>
+                    <div style={{ flex: 1 }}>
+                        <h3>Biome Selector</h3>
+                        <p>Runs the full Biome Selector routine with the chosen drive (test settings are not saved)</p>
+                    </div>
+                    <span style={{ fontSize: 18, opacity: 0.7 }}>{bsModuleCollapsed ? "▸" : "▾"}</span>
+                </div>
+                {!bsModuleCollapsed && (
+                    <div>
+                        <div className="duration-input" style={{ marginBottom: "10px" }}>
+                            <label className="form-label">Drive:</label>
+                            <select
+                                className="form-input"
+                                value={bsModuleDrive}
+                                onChange={(e) => setBsModuleDrive(e.target.value)}
+                            >
+                                {Object.entries(BIOME_DRIVE_MAP).map(([biome, drive]) => (
+                                    <option key={biome} value={drive}>{biome}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div style={{ display: "flex", gap: "16px", flexWrap: "wrap", marginBottom: "10px" }}>
+                            <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}>
+                                <input type="checkbox" checked={bsModuleAutoCraft} onChange={(e) => setBsModuleAutoCraft(e.target.checked)} />
+                                Auto craft if missing
+                            </label>
+                            <label style={{ display: "flex", alignItems: "center", gap: "6px", fontSize: "13px" }}>
+                                <input type="checkbox" checked={bsModuleForceCraft} onChange={(e) => setBsModuleForceCraft(e.target.checked)} />
+                                Crafting Test Override
+                            </label>
+                        </div>
+                        <button className="btn btn-secondary" disabled={bsModuleLoading} onClick={runBiomeSelectorModule}>
+                            {bsModuleLoading ? "Testing..." : "Test Biome Selector"}
+                        </button>
+                        {bsModuleResult && (
+                            <div style={{ marginTop: "10px", fontFamily: "monospace", fontSize: "12px", whiteSpace: "pre-wrap" }}>
+                                {bsModuleResult.success ? (
+                                    <div style={{ color: "var(--accent)" }}>Ran routine (drive: {bsModuleResult.drive}).</div>
+                                ) : (
+                                    <div style={{ color: "red" }}>Error: {bsModuleResult.error}</div>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            <div className="card">
+                <div className="card-header">
+                    <div className="card-icon">🎯</div>
+                    <div>
+                        <h3>Biome Selector OCR</h3>
+                        <p>Open the Biome Selector in-game, then test which drive it would click</p>
+                    </div>
+                </div>
+                <div className="duration-input" style={{ marginBottom: "10px" }}>
+                    <label className="form-label">Drive name:</label>
+                    <input
+                        className="form-input"
+                        value={bsDrive}
+                        onChange={(e) => setBsDrive(e.target.value)}
+                        placeholder="Raging Gale Drive"
+                    />
+                </div>
+                <button className="btn btn-secondary" disabled={bsLoading} onClick={testBiomeSelectorOcr}>
+                    {bsLoading ? "Reading..." : "Test OCR Selection"}
+                </button>
+                <button
+                    className="btn btn-secondary"
+                    disabled={bsAllLoading}
+                    onClick={testBiomeSelectorOcrAll}
+                    style={{ marginLeft: 8 }}
+                >
+                    {bsAllLoading ? "Reading..." : "Test All"}
+                </button>
+                {bsResult && (
+                    <div style={{ marginTop: "10px", fontFamily: "monospace", fontSize: "12px", whiteSpace: "pre-wrap" }}>
+                        {bsResult.success ? (
+                            <div style={{ color: "var(--accent)" }}>Opened debug window.</div>
+                        ) : (
+                            <div style={{ color: "red" }}>Error: {bsResult.error}</div>
+                        )}
+                    </div>
+                )}
+                {bsAllResult && (
+                    <div style={{ marginTop: "10px", fontFamily: "monospace", fontSize: "12px", whiteSpace: "pre-wrap" }}>
+                        {bsAllResult.success ? (
+                            <div style={{ color: "var(--accent)" }}>Opened debug window (all drives).</div>
+                        ) : (
+                            <div style={{ color: "red" }}>Error: {bsAllResult.error}</div>
+                        )}
+                    </div>
+                )}
             </div>
 
             <div className="card">

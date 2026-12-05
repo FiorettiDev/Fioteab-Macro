@@ -1291,12 +1291,20 @@ def run_fishing_loop(
 
             if run_br_sc_bs_queue_cb is not None:
                 try:
-                    br_sc_bs_ran = bool(run_br_sc_bs_queue_cb())
+                    _brsc_res = run_br_sc_bs_queue_cb()
                 except Exception:
-                    br_sc_bs_ran = False
+                    _brsc_res = None
+                if isinstance(_brsc_res, dict):
+                    br_sc_bs_ran = bool(_brsc_res.get("ran"))
+                    br_sc_bs_crafted = bool(_brsc_res.get("crafted"))
+                else:
+                    br_sc_bs_ran = bool(_brsc_res)
+                    br_sc_bs_crafted = False
                 if br_sc_bs_ran:
-                    was_runnable = False
                     last_start_fishing_click_at = None
+                    # Only reset + re-walk when the character actually moved (auto-craft).
+                    if br_sc_bs_crafted:
+                        was_runnable = False
                     continue
 
             memory_match_ran = False

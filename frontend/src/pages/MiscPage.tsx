@@ -2,6 +2,20 @@ import { useEffect, useState } from "react";
 import ToggleSwitch from "../components/ToggleSwitch";
 import { useConfig } from "../contexts/ConfigContext";
 
+export const BIOME_DRIVE_MAP: Record<string, string> = {
+    WINDY: "Raging Gale Drive",
+    SNOWY: "Chilling Frost Drive",
+    RAINY: "Abyss Curse Drive",
+    "SAND STORM": "Golden Dune Drive",
+    HELL: "Infernal Flame Drive",
+    STARFALL: "Radiant Star Drive",
+    HEAVEN: "Angelic Hymn Drive",
+    CORRUPTION: "Corrupt Ruin Drive",
+    NULL: "Unknown Void Drive",
+};
+
+export const BIOME_COLORS: Record<string, string> = { "WINDY": "#F2F6FF", "RAINY": "#027cbd", "SNOWY": "#Dceff9", "SAND STORM": "#8F7057", "HELL": "#ff4719", "STARFALL": "#011ab7", "CORRUPTION": "#6d32a8", "NULL": "#838383", "AURORA": "#0047ab", "HEAVEN": "#FFE8A0", "EGGLAND": "#d4fc8d", "SINGULARITY": "#cf4023" };
+
 export default function MiscPage() {
     const { config, saveConfig, error } = useConfig();
     const [calibrationTarget, setCalibrationTarget] = useState<"ocr" | "reconnect" | "eden_contract" | null>(null);
@@ -91,7 +105,11 @@ export default function MiscPage() {
 
     const isPointCalibrated = (value: any): boolean =>
         Array.isArray(value) && value.length >= 2 && (Number(value[0]) !== 0 || Number(value[1]) !== 0);
-    const biomeSelectorCalibrated = isPointCalibrated(config.biome_selector_drive_button) && isPointCalibrated(config.biome_selector_confirm_button);
+    const isRegionCalibrated = (value: any): boolean =>
+        Array.isArray(value) && value.length >= 4 && Number(value[2]) > 0 && Number(value[3]) > 0;
+    const biomeSelectorCalibrated = isRegionCalibrated(config.biome_selector_drive_ocr_region)
+        && isPointCalibrated(config.biome_selector_close_button)
+        && isPointCalibrated(config.biome_selector_confirm_button);
 
     const startOCRCalibration = async () => {
         setCalibrationTarget("ocr");
@@ -264,6 +282,62 @@ export default function MiscPage() {
                             onChange={(event) => updateConfig("biome_selector_duration", event.target.value)}
                             style={{ width: "70px" }}
                         />
+                    </div>
+                )}
+                {config.biome_selector && (
+                    <div style={{ marginTop: "12px", marginBottom: "16px", padding: "10px", background: "rgba(0,0,0,0.25)", borderRadius: "6px", border: "1px solid rgba(255,255,255,0.03)" }}>
+                        <label style={{ marginBottom: "8px", display: "block", fontFamily: '"Sarpanch", sans-serif', textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.05em", color: "var(--text-secondary)" }}>
+                            Biome Selector Drive:
+                        </label>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+                            {Object.entries(BIOME_DRIVE_MAP).map(([biome, drive]) => {
+                                const isSelected = (config.biome_selector_drive || "Raging Gale Drive") === drive;
+                                const color = BIOME_COLORS[biome] || "#ffffff";
+                                const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
+                                return (
+                                    <button
+                                        key={biome}
+                                        onClick={() => updateConfig("biome_selector_drive", drive)}
+                                        style={{
+                                            padding: "3px 6px",
+                                            fontFamily: '"Sarpanch", sans-serif',
+                                            fontSize: "11px",
+                                            fontWeight: 600,
+                                            letterSpacing: "0.03em",
+                                            borderRadius: "3px",
+                                            border: `1px solid ${isSelected ? color : `rgba(${r},${g},${b},0.15)`}`,
+                                            background: isSelected ? `rgba(${r},${g},${b},0.15)` : "rgba(0,0,0,0.3)",
+                                            color: isSelected ? color : `rgba(${r},${g},${b},0.5)`,
+                                            cursor: "pointer",
+                                            transition: "all 0.15s ease-in-out",
+                                            textTransform: "uppercase"
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            if (!isSelected) {
+                                                e.currentTarget.style.borderColor = `rgba(${r},${g},${b},0.4)`;
+                                                e.currentTarget.style.color = `rgba(${r},${g},${b},0.8)`;
+                                            }
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            if (!isSelected) {
+                                                e.currentTarget.style.borderColor = `rgba(${r},${g},${b},0.15)`;
+                                                e.currentTarget.style.color = `rgba(${r},${g},${b},0.5)`;
+                                            }
+                                        }}
+                                    >
+                                        {biome}
+                                    </button>
+                                );
+                            })}
+                        </div>
+                        <div style={{ marginTop: "10px" }}>
+                            <ToggleSwitch
+                                label="Auto craft drive if missing"
+                                description="When the selected drive isn't found, craft it at Jake's Workshop then retry"
+                                checked={config.auto_craft_drive || false}
+                                onChange={(val) => updateConfig("auto_craft_drive", val)}
+                            />
+                        </div>
                     </div>
                 )}
 

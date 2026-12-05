@@ -1,5 +1,6 @@
 import { useConfig } from "../contexts/ConfigContext";
 import ToggleSwitch from "../components/ToggleSwitch";
+import { BIOME_DRIVE_MAP, BIOME_COLORS } from "./MiscPage";
 
 type FishingCalibrationItem = {
     key: string;
@@ -358,6 +359,43 @@ export default function FishingPage() {
                                 })}
                             </div>
                         </div>
+
+                        {config.fishing_bs && (
+                            <div style={{ marginTop: "10px" }}>
+                                <label style={{ marginBottom: "8px", display: "block", fontFamily: '"Sarpanch", sans-serif', textTransform: "uppercase", fontSize: "11px", letterSpacing: "0.05em", color: "var(--text-secondary)" }}>
+                                    Biome Selector Drive:
+                                </label>
+                                <div style={{ display: "flex", flexWrap: "wrap", gap: "4px" }}>
+                                    {Object.entries(BIOME_DRIVE_MAP).map(([biome, drive]) => {
+                                        const selected = (config.fishing_biome_selector_drive || "Raging Gale Drive") === drive;
+                                        const color = BIOME_COLORS[biome] || "#ffffff";
+                                        const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16), b = parseInt(color.slice(5, 7), 16);
+                                        return (
+                                            <button
+                                                key={biome}
+                                                onClick={() => updateConfig("fishing_biome_selector_drive", drive)}
+                                                className="btn btn-secondary"
+                                                style={{
+                                                    border: `1px solid ${selected ? color : `rgba(${r},${g},${b},0.15)`}`,
+                                                    background: selected ? `rgba(${r},${g},${b},0.15)` : "rgba(0,0,0,0.3)",
+                                                    color: selected ? color : `rgba(${r},${g},${b},0.5)`,
+                                                }}
+                                            >
+                                                {biome}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                                <div style={{ marginTop: "10px" }}>
+                                    <ToggleSwitch
+                                        label="Auto craft drive if missing"
+                                        description="When the selected drive isn't found, craft it at Jake's Workshop then retry"
+                                        checked={config.fishing_auto_craft_drive || false}
+                                        onChange={(val) => updateConfig("fishing_auto_craft_drive", val)}
+                                    />
+                                </div>
+                            </div>
+                        )}
                     </>
                 )}
 

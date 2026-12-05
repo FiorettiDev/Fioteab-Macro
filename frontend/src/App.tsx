@@ -29,6 +29,7 @@ import ThemeDesignPage from "./pages/ThemeDesignPage";
 import MovementsPage from "./pages/MovementsPage";
 import RecorderWindow from "./pages/RecorderWindow";
 import BiomeConfirmWindow from "./pages/BiomeConfirmWindow";
+import OcrDebugWindow from "./pages/OcrDebugWindow";
 
 // --- Safe Mode (Browser failsafe via HTTP) ---
 const isSafeMode = new URLSearchParams(window.location.search).get("safe_mode");
@@ -100,16 +101,21 @@ function App() {
 
   const startMacro = async () => {
     if (isMacroRunning) return;
-    setMacroRunning(true);
     if (document.activeElement instanceof HTMLElement) {
       document.activeElement.blur();
     }
     try {
       if (window.pywebview && window.pywebview.api) {
-        await window.pywebview.api.start_from_hotkey();
+        const res = await window.pywebview.api.start_from_hotkey();
+        if (res && res.success === false) {
+          setMacroRunning(false);
+          return;
+        }
       }
+      setMacroRunning(true);
     } catch (e) {
       console.error("Failed to start macro api:", e);
+      setMacroRunning(false);
     }
   };
 
@@ -417,6 +423,10 @@ function App() {
 
   if (windowType === "biome_confirm") {
     return <BiomeConfirmWindow />;
+  }
+
+  if (windowType === "ocr_debug") {
+    return <OcrDebugWindow />;
   }
 
   if (activePageQuery) {

@@ -59,6 +59,20 @@ class ConfigMixin:
             "sc_duration": self.sc_duration_var.get(),
             "biome_selector": self.biome_selector_var.get() if hasattr(self, "biome_selector_var") else self.config.get("biome_selector", False),
             "biome_selector_duration": self.biome_selector_duration_var.get() if hasattr(self, "biome_selector_duration_var") else self.config.get("biome_selector_duration", "61"),
+            "biome_selector_drive": self.biome_selector_drive_var.get() if hasattr(self, "biome_selector_drive_var") else self.config.get("biome_selector_drive", "Raging Gale Drive"),
+            "fishing_biome_selector_drive": self.fishing_biome_selector_drive_var.get() if hasattr(self, "fishing_biome_selector_drive_var") else self.config.get("fishing_biome_selector_drive", "Raging Gale Drive"),
+            "biome_selector_drive_ocr_region": self.config.get("biome_selector_drive_ocr_region", [0, 0, 0, 0]),
+            "biome_selector_close_button": self.config.get("biome_selector_close_button", [0, 0]),
+            "auto_craft_drive": self.auto_craft_drive_var.get() if hasattr(self, "auto_craft_drive_var") else self.config.get("auto_craft_drive", False),
+            "fishing_auto_craft_drive": self.fishing_auto_craft_drive_var.get() if hasattr(self, "fishing_auto_craft_drive_var") else self.config.get("fishing_auto_craft_drive", False),
+            "jake_open_button": self.config.get("jake_open_button", [0, 0]),
+            "jake_item_tab": self.config.get("jake_item_tab", [0, 0]),
+            "jake_search_bar": self.config.get("jake_search_bar", [0, 0]),
+            "jake_first_item": self.config.get("jake_first_item", [0, 0]),
+            "jake_ingredient_amount_field": self.config.get("jake_ingredient_amount_field", [0, 0]),
+            "jake_ingredient_add_button": self.config.get("jake_ingredient_add_button", [0, 0]),
+            "jake_craft_button": self.config.get("jake_craft_button", [0, 0]),
+            "jake_exit_button": self.config.get("jake_exit_button", [0, 0]),
             "disabled_biomes_br_sc": self.config.get("disabled_biomes_br_sc", []),
             "merchant_teleporter": self.mt_var.get(),
             "mt_duration": self.mt_duration_var.get(),
@@ -367,6 +381,20 @@ class ConfigMixin:
                 "biome_selector_confirm_button": [0, 0],
                 "biome_selector_drive_button": [0, 0],
                 "biome_selector_duration": "61",
+                "biome_selector_drive": "Raging Gale Drive",
+                "fishing_biome_selector_drive": "Raging Gale Drive",
+                "biome_selector_drive_ocr_region": [0, 0, 0, 0],
+                "biome_selector_close_button": [0, 0],
+                "auto_craft_drive": False,
+                "fishing_auto_craft_drive": False,
+                "jake_open_button": [0, 0],
+                "jake_item_tab": [0, 0],
+                "jake_search_bar": [0, 0],
+                "jake_first_item": [0, 0],
+                "jake_ingredient_amount_field": [0, 0],
+                "jake_ingredient_add_button": [0, 0],
+                "jake_craft_button": [0, 0],
+                "jake_exit_button": [0, 0],
                 "br_duration": "36",
                 "claim_quest_button": [ 618, 751 ],
                 "collections_button": [ 33, 443 ],
@@ -436,6 +464,8 @@ class ConfigMixin:
                 "fishing_sc": False,
                 "fishing_bs": False,
                 "fishing_disabled_biomes_br_sc": [],
+                "fishing_biome_selector_drive": "Raging Gale Drive",
+                "fishing_auto_craft_drive": False,
                 "fishing_actions_delay_ms": "100",
                 "fishing_playback_multiplier": 1.0,
                 "collect_easter_egg": False,
@@ -741,6 +771,10 @@ class ConfigMixin:
             self.sc_duration_var.set(config.get("sc_duration", "15"))
             if hasattr(self, "biome_selector_var"): self.biome_selector_var.set(config.get("biome_selector", False))
             if hasattr(self, "biome_selector_duration_var"): self.biome_selector_duration_var.set(config.get("biome_selector_duration", "61"))
+            if hasattr(self, "biome_selector_drive_var"): self.biome_selector_drive_var.set(config.get("biome_selector_drive", "Raging Gale Drive"))
+            if hasattr(self, "fishing_biome_selector_drive_var"): self.fishing_biome_selector_drive_var.set(config.get("fishing_biome_selector_drive", "Raging Gale Drive"))
+            if hasattr(self, "auto_craft_drive_var"): self.auto_craft_drive_var.set(config.get("auto_craft_drive", False))
+            if hasattr(self, "fishing_auto_craft_drive_var"): self.fishing_auto_craft_drive_var.set(config.get("fishing_auto_craft_drive", False))
             self.mt_var.set(config.get("merchant_teleporter", False))
             self.mt_duration_var.set(config.get("mt_duration", "1"))
             if hasattr(self, "auto_merchant_in_limbo_var"):
