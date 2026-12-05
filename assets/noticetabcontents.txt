@@ -1,3 +1,6 @@
+# v2.3.4-hotfix1
+- Fixed fishing not continuing properly after BR SC or BS loop ran
+
 # v2.3.4
 - Biome Selector: OCR-based drive selection (reads the drive area and clicks the matching drive) with a per-biome drive selector in the main and fishing sections.
 - Biome Selector: on a miss, closes the selector, optionally auto-crafts the drive, re-opens, and retries once.
