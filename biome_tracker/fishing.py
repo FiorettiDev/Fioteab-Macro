@@ -1305,6 +1305,11 @@ def run_fishing_loop(
                     # Only reset + re-walk when the character actually moved (auto-craft).
                     if br_sc_bs_crafted:
                         was_runnable = False
+                    else:
+                        # Resume fishing: click the Start Fishing button once after all queued actions.
+                        click_x, click_y = cfg["fishing_click_position"]
+                        autoit.mouse_click("left", click_x, click_y, speed=3)
+                        last_start_fishing_click_at = time.monotonic()
                     continue
 
             memory_match_ran = False
