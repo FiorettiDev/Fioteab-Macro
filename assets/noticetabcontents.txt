@@ -1,3 +1,13 @@
+# v2.3.4
+- Biome Selector: OCR-based drive selection (reads the drive area and clicks the matching drive) with a per-biome drive selector in the main and fishing sections.
+- Biome Selector: on a miss, closes the selector, optionally auto-crafts the drive, re-opens, and retries once.
+- Added "Auto craft drive if missing" (main + separate fishing variant) with new Jake's Workshop calibrations under the renamed Crafting Calibration group.
+- Macro Calibrations: added a red "THESE CALIBRATIONS ARE NOT SET" warning listing unset calibrations by category.
+- Macro start (F1/button) is now blocked with a popup when an enabled module is missing calibrations.
+- Old log lines (older than ~1 month) are cleared on start.
+- Fishing: BR/SC/BS no longer resets the character and re-walks to the spot after running — it only does so when auto-craft actually moved the character.
+- Removed the unused/broken "Save to Downloads" / "Import from File" buttons (Calibration Import / Export still exists) and the first-load auto-apply of screen presets.
+
 # v2.3.3
 - Biome Icons: Remade and added brand new icons for ALL currently existing biomes (this took me like 6 hours I hope yall like them :D)
 - Links: Redirected all outside links to Fioteab
